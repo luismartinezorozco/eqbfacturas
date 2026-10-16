@@ -7,6 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config={darkMode:'class',theme:{extend:{screens:{xs:'375px'},colors:{dark:{bg:'#0f172a',surface:'#1e293b',border:'#334155'}},zIndex:{overlay:'9998',modal:'9999',toast:'10000'}}}}</script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
     
     <style>
@@ -82,11 +83,117 @@
         .section-content{animation:fadeIn 0.4s ease-out}@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
         /* Filas flex con contenido variable (usuarios, listas): permitir encoger sin desbordar */
         #users-list .flex,#lista-cobros .flex,#lista-facturas .flex{min-width:0}
+        #lista-facturas button svg,#lista-cobros button svg{width:1rem!important;height:1rem!important;max-width:none;flex:0 0 1rem;display:block;margin:0}
         #users-list p,#lista-clientes-tabla p{overflow-wrap:anywhere}
+        .settings-group{border:1px solid var(--sys-border);border-radius:1rem;background:var(--sys-bg);overflow:hidden}
+        .dark .settings-group{border-color:#374151;background:#111111}
+        .settings-summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.1rem;cursor:pointer;list-style:none}
+        .settings-summary::-webkit-details-marker{display:none}
+        .settings-summary::after{content:'';width:.55rem;height:.55rem;flex:none;border-right:2px solid #6b7280;border-bottom:2px solid #6b7280;transform:rotate(45deg) translateY(-2px);transition:transform .2s ease}
+        .settings-group[open]>.settings-summary::after{transform:rotate(225deg) translate(-2px,-1px)}
+        .settings-summary-title{display:block;font-size:.75rem;font-weight:900;text-transform:uppercase;color:var(--sys-text)}
+        .settings-summary-note{display:block;margin-top:.25rem;font-size:.62rem;font-weight:700;text-transform:uppercase;color:var(--sys-muted)}
+        .settings-group-content{padding:0 1.1rem 1.1rem}
+        #securityForm{padding-top:0;border-top:0}
+        #securityForm .settings-group-content{padding-top:.15rem}
+        .admin-panel-header{margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--sys-border)}
+        .admin-panel-header h2{font-size:1.65rem;line-height:2rem}
+        #sec-analisis .admin-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:0 0 1.5rem}
+        #sec-analisis .admin-metric{min-height:5rem;padding:1rem 1.15rem!important;color:var(--sys-text)!important;transform:none!important}
+        #sec-analisis .admin-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+        #sec-analisis .admin-shortcut{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;padding:1rem 1.15rem;text-align:left;border:1px solid var(--app-line,#e3e7ef);background:var(--app-surface-muted,#f7f8fb);color:var(--app-ink,#202635)}
+        #sec-analisis .admin-shortcut strong{font-size:.8rem;font-weight:900;text-transform:uppercase}
+        #sec-analisis .admin-shortcut span{font-size:.72rem;font-weight:600;color:var(--app-muted,#737d8d)}
+        #sec-analisis .admin-metric p,#sec-analisis .admin-metric svg{color:var(--sys-muted)!important}
+        #sec-analisis .admin-metric h3{font-size:1.8rem;line-height:2.1rem;color:var(--sys-text)!important}
+        #sec-licencias .license-create-panel{padding:1.5rem!important;margin:0!important}
+        #sec-licencias .license-create-header{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:1.25rem;text-align:left}
+        #sec-licencias .license-create-header p:first-child{margin:0;text-align:left}
+        #sec-licencias .license-create-panel>.grid{gap:14px}
+        #sec-licencias .license-permissions{display:grid;gap:1.5rem;margin:1.5rem 0;padding:1.5rem 0 0;border-top:1px solid var(--sys-border)}
+        #sec-licencias .perm-title{margin:0 0 .75rem;font-size:.68rem;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--sys-muted)}
+        #sec-licencias .perm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+        #sec-licencias .perm-option{display:flex;align-items:center;gap:.9rem;padding:.95rem 1.05rem;border:1px solid var(--app-line,#e3e7ef);border-radius:12px;background:var(--app-surface,#fff);cursor:pointer;transition:border-color .15s,background-color .15s}
+        #sec-licencias .perm-option:hover{border-color:var(--app-accent,#e86b36)}
+        #sec-licencias .perm-option:has(input:checked){border-color:var(--app-accent,#e86b36);background:var(--app-accent-soft,#fff0e8)}
+        #sec-licencias .perm-option input{width:1.15rem;height:1.15rem;flex:none}
+        #sec-licencias .perm-option span{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+        #sec-licencias .perm-option strong{font-size:.8rem;font-weight:900;text-transform:uppercase;color:var(--app-ink,#202635)}
+        #sec-licencias .perm-option small{font-size:.68rem;font-weight:600;color:var(--app-muted,#737d8d)}
+        #sec-usuarios .admin-users-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:0 0 1rem}
+        #sec-usuarios .admin-users-count{font-size:.65rem;font-weight:800;color:var(--sys-muted);text-transform:uppercase}
+        #users-list>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1rem;padding:.8rem 0!important;border:0!important;border-bottom:1px solid var(--sys-border)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+        #users-list .user-row-controls{position:relative;z-index:1;justify-self:end}
+        #users-list .user-actions-menu{position:relative;min-width:7rem}
+        #users-list .user-actions-menu summary{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.55rem .75rem;border:1px solid var(--sys-border);font-size:.65rem;font-weight:800;text-transform:uppercase;cursor:pointer;list-style:none}
+        #users-list .user-actions-menu summary::-webkit-details-marker{display:none}
+        #users-list .user-actions-menu summary::after{content:'';width:.4rem;height:.4rem;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px)}
+        #users-list .user-actions-menu[open] summary::after{transform:rotate(225deg) translate(-1px,-1px)}
+        #users-list .user-actions{display:flex;flex-direction:column;gap:.4rem}
+        #users-list .user-actions button,#users-list .user-actions select{width:100%;text-align:left;border-radius:.2rem!important;box-shadow:none!important}
+        @media(max-width:640px){
+            #sec-ajustes>.glass-panel{padding:1rem}
+            #sec-ajustes .settings-page-heading{margin-bottom:1rem}
+            #sec-ajustes .settings-page-heading h2{font-size:1.55rem;line-height:1.9rem}
+            #sec-ajustes .settings-page-heading p{display:none}
+            #sec-ajustes .settings-profile{padding:.9rem;margin-bottom:1rem;gap:.75rem;border-radius:1rem}
+            #sec-ajustes .settings-profile-icon{width:2.75rem;height:2.75rem}
+            #sec-ajustes .settings-profile-status{width:auto;padding:.6rem .75rem;border-radius:.75rem}
+            #sec-ajustes .settings-group{border-radius:.85rem}
+            #sec-ajustes .settings-summary{padding:.85rem .9rem}
+            #sec-ajustes .settings-group-content{padding:0 .9rem .9rem}
+            #admin-settings-block .settings-group-content{padding-top:.2rem}
+            .admin-panel-header{margin-bottom:1rem}
+            #sec-analisis .admin-metrics{margin-bottom:1rem;gap:10px}
+            #sec-analisis .admin-metric{min-height:4rem;padding:.8rem .9rem!important}
+            #sec-licencias .license-create-header{display:block}
+            #sec-licencias .license-create-panel{padding:1.1rem!important}
+            #sec-usuarios .admin-users-heading{margin-top:0}
+            #users-list>div{grid-template-columns:minmax(0,1fr) auto;gap:.5rem}
+            #users-list .user-actions-menu{min-width:6rem}
+            #users-list .user-actions-menu summary{padding:.5rem .55rem}
+            #users-list .user-row-controls{grid-column:2;grid-row:1/3}
+        }
+        @media(max-width:640px){
+            #lista-facturas .history-document-card,#lista-cobros .history-document-card{padding:.75rem;gap:.6rem;border-radius:1rem}
+            #lista-facturas .history-document-card>div:first-child,#lista-cobros .history-document-card>div:first-child{gap:.65rem}
+            #lista-facturas .history-document-card>div:first-child>div:first-child,#lista-cobros .history-document-card>div:first-child>div:first-child{width:2.5rem;height:2.5rem;border-radius:.75rem}
+            #lista-facturas .history-document-card>div:first-child .text-lg,#lista-cobros .history-document-card>div:first-child .text-lg{font-size:.95rem;line-height:1.25rem}
+            #lista-facturas .history-document-card>div:nth-child(2),#lista-cobros .history-document-card>div:nth-child(2){padding-top:.6rem;padding-bottom:0;gap:.5rem;border-top:1px solid var(--sys-border)}
+            #lista-facturas .history-document-card>div:nth-child(2) .text-2xl,#lista-cobros .history-document-card>div:nth-child(2) .text-2xl{font-size:1rem;line-height:1.35rem;white-space:nowrap}
+            #lista-facturas .history-document-card>div:nth-child(2) .text-right,#lista-cobros .history-document-card>div:nth-child(2) .text-right{min-width:0}
+            #lista-facturas .history-document-card>div:nth-child(2)>div:last-child,#lista-cobros .history-document-card>div:nth-child(2)>div:last-child{gap:.35rem}
+            #lista-facturas .history-document-card>div:nth-child(2)>div:last-child button,#lista-cobros .history-document-card>div:nth-child(2)>div:last-child button{width:2.25rem;height:2.25rem;flex:none}
+        }
         #confirm-modal,#login-screen{backdrop-filter:blur(8px)}
         .mobile-viewport-wrapper{width:100%;display:flex;justify-content:center;align-items:flex-start;background:#F8F9FA;border-radius:1.5rem;padding:0.6rem;min-height:40vh;overflow-x:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}.dark .mobile-viewport-wrapper{background:#111111;border:1px solid #495057}
         .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:0.25rem}.calendar-day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:0.75rem;font-size:0.8rem;font-weight:800;cursor:pointer;transition:all 0.2s}.calendar-day:hover{background-color:rgba(255,106,0,0.1)}.calendar-day.selected{background-color:#FF6A00;color:#111111}.dark .calendar-day.selected{background-color:#FF6A00;color:#111111}.calendar-day.today{border:2px solid #FF6A00}.calendar-day.empty{pointer-events:none}.event-dot{width:4px;height:4px;background-color:#FF6A00;border-radius:50%;margin-top:2px}.calendar-day.selected .event-dot{background-color:#111111}
         @media(max-width:640px){.responsive-table thead{display:none}.responsive-table tbody tr{display:block;background:#F8F9FA;border:1px solid #E9ECEF;border-radius:1rem;margin-bottom:1rem;padding:1rem;box-shadow:0 2px 4px rgba(0,0,0,0.02)}.dark .responsive-table tbody tr{background:#111111;border-color:#495057}.responsive-table tbody td{display:flex;justify-content:space-between;align-items:center;padding:0.75rem 0;border-bottom:1px dashed #E5E7EB;text-align:right}.dark .responsive-table tbody td{border-color:#495057}.responsive-table tbody td:last-child{border-bottom:none;justify-content:center;padding-top:1rem;margin-top:0.5rem}.responsive-table td::before{content:attr(data-label);font-weight:900;color:#495057;text-transform:uppercase;font-size:0.7rem;letter-spacing:0.05em;margin-right:1rem;text-align:left}.dark .responsive-table td::before{color:#E5E7EB}}
+        @media(max-width:640px){
+            #sec-clientes>.glass-panel{padding:1rem}
+            #sec-clientes .clients-header{margin-bottom:1rem}
+            #sec-clientes .clients-header h2{font-size:1.5rem;line-height:1.8rem}
+            #sec-clientes .clients-header p{display:none}
+            #sec-clientes .clients-search{margin-bottom:.75rem}
+            #sec-clientes .clients-search input{padding-top:.7rem!important;padding-bottom:.7rem!important;font-size:.9rem!important}
+            #sec-clientes .clients-search svg{top:.75rem;left:.9rem}
+            #sec-clientes #cliente-count{display:inline-flex;align-items:center;margin-bottom:.35rem;padding:.3rem .55rem;border-radius:999px;background:#e9ecef;color:#495057;font-size:.62rem}
+            .dark #sec-clientes #cliente-count{background:#1f2937;color:#cbd5e1}
+            #sec-clientes .clients-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:0 .75rem;margin:0;padding:.65rem .15rem;border:0;border-bottom:1px solid #e5e7eb;border-radius:0;background:transparent;box-shadow:none}
+            .dark #sec-clientes .clients-table tbody tr{background:transparent;border-color:#374151}
+            #sec-clientes .clients-table tbody td{min-width:0;padding:0;border:0;text-align:left}
+            #sec-clientes .clients-table tbody td::before{display:none}
+            .dark #sec-clientes .clients-table tbody td::before{color:#9ca3af}
+            #sec-clientes .clients-table tbody td:first-child{grid-column:1;grid-row:1;display:flex;justify-content:flex-start}
+            #sec-clientes .clients-table tbody td:first-child p{font-size:.86rem;line-height:1.15rem}
+            #sec-clientes .clients-table tbody td:nth-child(2){grid-column:1;grid-row:2;display:flex;justify-content:flex-start;padding-top:.15rem;font-size:.68rem;color:#6b7280}
+            .dark #sec-clientes .clients-table tbody td:nth-child(2){color:#9ca3af}
+            #sec-clientes .clients-table tbody td:last-child{grid-column:2;grid-row:1/3;justify-content:flex-end;padding:0;margin:0;border:0}
+            #sec-clientes .clients-table tbody td:last-child>div{gap:.35rem}
+            #sec-clientes .clients-table .btn-usar,#sec-clientes .clients-table .btn-eliminar{width:2.35rem;height:2.35rem;padding:0;display:flex;align-items:center;justify-content:center}
+            #sec-clientes .clients-table .client-action-label{display:none}
+            #sec-clientes .clients-table .btn-eliminar svg{width:1rem;height:1rem;flex:none}
+        }
         @media (max-width:640px) {
             #preview-cobro-container .mobile-viewport-wrapper {
                 padding: 0.25rem;
@@ -135,19 +242,150 @@
         #btn-logout:hover svg{animation:logoutIconBounce 0.6s ease-in-out infinite}#btn-logout:active svg{animation:none}
         .mobile-menu-toggle{display:none}
         @media(max-width:767px){
-            .mobile-menu-toggle{display:flex;position:fixed;top:1rem;left:1rem;z-index:90;width:3.25rem;height:3.25rem;align-items:center;justify-content:center;border:1px solid rgba(229,231,235,.9);border-radius:1.1rem;background:rgba(248,249,250,.9);color:#111;box-shadow:0 8px 24px rgba(17,17,17,.1);backdrop-filter:blur(16px);transition:transform .2s ease,background-color .2s ease}
+            .mobile-menu-toggle{display:flex;position:fixed;top:.75rem;left:auto;right:1rem;z-index:90;width:3.25rem;height:3.25rem;align-items:center;justify-content:center;border:1px solid rgba(229,231,235,.9);border-radius:1.1rem;background:rgba(248,249,250,.9);color:#111;box-shadow:0 8px 24px rgba(17,17,17,.1);backdrop-filter:blur(16px);transition:transform .2s ease,background-color .2s ease}
             .dark .mobile-menu-toggle{background:rgba(17,17,17,.85);border-color:rgba(73,80,87,.5);color:#E5E7EB}
             .mobile-menu-toggle:active{transform:scale(.94)}
-            #main-nav:not(.hidden){top:4.75rem;bottom:auto;left:1rem;right:1rem;display:flex;flex-direction:column;align-items:stretch;gap:.25rem;padding:.5rem;transform:none;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+            #main-content{padding-top:5rem!important}
+            #main-nav:not(.hidden){top:4.5rem;bottom:auto;left:1rem;right:1rem;display:flex;flex-direction:column;align-items:stretch;gap:.25rem;padding:.5rem;max-height:calc(100dvh - 5.5rem);overflow-y:auto;overflow-x:visible;transform:none;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
             #main-nav.mobile-menu-open{opacity:1;pointer-events:auto;visibility:visible}
             #main-nav .nav-link{width:100%;flex:none;min-height:3rem;flex-direction:row;justify-content:flex-start;padding:.75rem 1rem}
+            #main-nav .nav-link span{display:inline!important}
         }
+        @media(min-width:768px){
+            #main-nav{width:max-content;max-width:calc(100vw - 2rem);flex-wrap:wrap;justify-content:center;gap:.35rem;padding:.45rem;overflow:visible}
+            #main-nav .nav-link{flex:0 0 auto;min-width:0;padding:.65rem .8rem;white-space:nowrap}
+        }
+        :root{--app-bg:#f1f3f8;--app-surface:#ffffff;--app-surface-muted:#f7f8fb;--app-line:#e3e7ef;--app-ink:#202635;--app-muted:#737d8d;--app-accent:#e86b36;--app-accent-soft:#fff0e8;--app-navy:#253447}
+        .dark{--app-bg:#141923;--app-surface:#1d2532;--app-surface-muted:#202a38;--app-line:#343f4d;--app-ink:#eef1f6;--app-muted:#a5afbd;--app-accent:#ff9565;--app-accent-soft:#3a2b28;--app-navy:#141b27}
+        body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+        #main-body{background:var(--app-bg)!important;color:var(--app-ink)!important}
+        #main-content{width:100%;max-width:1560px;margin:0 auto;padding:112px clamp(18px,3vw,44px) 48px!important}
+        #main-content>section{max-width:none}
+        #main-content>section>.glass-panel,#main-content>section>#form-container{background:var(--app-surface)!important;border:1px solid var(--app-line)!important;border-top:3px solid var(--app-accent)!important;border-radius:18px!important;box-shadow:0 18px 42px rgba(32,42,58,.09),0 3px 9px rgba(32,42,58,.04)!important;padding:clamp(20px,3vw,42px)!important;max-width:none!important}
+        .dark #main-content>section>.glass-panel,.dark #main-content>section>#form-container{box-shadow:0 18px 44px rgba(0,0,0,.28)!important}
+        #main-content>section>#form-container{overflow:hidden}
+        #main-nav:not(.hidden){top:18px!important;right:auto!important;bottom:auto!important;left:50%!important;width:max-content!important;max-width:calc(100vw - 28px)!important;height:auto;min-height:0;margin:0!important;padding:7px!important;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;overflow:visible;opacity:1!important;pointer-events:auto!important;visibility:visible!important;transform:translateX(-50%)!important;border:1px solid rgba(218,224,233,.9)!important;border-radius:19px!important;background:rgba(255,255,255,.88)!important;box-shadow:0 10px 32px rgba(33,44,61,.15)!important;backdrop-filter:blur(22px) saturate(155%)!important}
+        .dark #main-nav:not(.hidden){border-color:rgba(90,105,123,.5)!important;background:rgba(31,39,52,.9)!important;box-shadow:0 12px 34px rgba(0,0,0,.32)!important}
+        #main-nav::before{display:none!important}
+        #main-nav .nav-link{flex:0 0 auto;width:auto;min-width:0;min-height:44px;flex-direction:row;justify-content:center;gap:8px;padding:9px 13px;border:1px solid transparent;border-radius:12px!important;color:var(--app-muted);font-size:10px;font-weight:750;letter-spacing:.015em;white-space:nowrap;box-shadow:none!important}
+        #main-nav .nav-link svg{width:18px!important;height:18px!important;flex:0 0 18px}
+        #main-nav .nav-link span{display:inline!important}
+        #main-nav .nav-link:hover{background:var(--app-surface-muted);color:var(--app-ink)}
+        #main-nav .nav-link.active{background:var(--app-accent-soft)!important;color:var(--app-accent)!important;box-shadow:inset 0 0 0 1px rgba(232,107,54,.11)!important}
+        #main-nav #btn-logout{margin-left:.25rem;color:#cc5c4b!important}
+        #mobile-menu-toggle{display:none!important}
+        #sec-analisis .admin-metric{background:linear-gradient(145deg,var(--app-surface),var(--app-surface-muted))!important;border:1px solid var(--app-line)!important;border-radius:13px!important;box-shadow:0 6px 16px rgba(32,42,58,.055)!important}
+        .dark #sec-analisis .admin-metric{box-shadow:0 7px 18px rgba(0,0,0,.18)!important}
+        #sec-analisis .admin-metric:first-child h3{color:var(--app-accent)!important}
+        #sec-licencias .license-create-panel{background:linear-gradient(115deg,rgba(232,107,54,.06),transparent 65%),var(--app-surface-muted)!important;border:1px solid var(--app-line)!important;border-left:4px solid var(--app-accent)!important;border-radius:13px!important}
+        #users-list>div{background:var(--app-surface)!important;border:1px solid var(--app-line)!important;border-radius:12px!important;box-shadow:0 3px 11px rgba(32,42,58,.045)!important}
+        #users-list>div:hover{background:var(--app-surface-muted)!important;border-color:#c9d0dd!important;box-shadow:0 7px 18px rgba(32,42,58,.08)!important}
+        .dark #users-list>div:hover{border-color:#4a586a!important}
+        #lista-facturas .history-document-card,#lista-cobros .history-document-card{background:var(--app-surface)!important;border:1px solid var(--app-line)!important;border-radius:12px!important;box-shadow:0 3px 11px rgba(32,42,58,.045)!important}
+        #lista-facturas .history-document-card:hover,#lista-cobros .history-document-card:hover{background:var(--app-surface-muted)!important;box-shadow:0 7px 18px rgba(32,42,58,.08)!important}
+        #main-content .settings-group,#sec-ajustes .settings-profile,#sec-ajustes .settings-profile-status,#main-content .payment-method-row,#sec-crear #montos-wrapper,#sec-cobros #cobro-retenciones-container{background:var(--app-surface)!important;border-color:var(--app-line)!important;border-radius:12px!important;box-shadow:0 5px 16px rgba(32,42,58,.05)!important}
+        #sec-ajustes .settings-group{background:var(--app-surface-muted)!important}
+        #main-content input:not([type="checkbox"]):not([type="radio"]),#main-content select,#main-content textarea{background:var(--app-surface-muted)!important;border-color:var(--app-line)!important;color:var(--app-ink)!important;border-radius:10px!important}
+        #main-content input:focus,#main-content select:focus,#main-content textarea:focus{border-color:var(--app-accent)!important;box-shadow:0 0 0 4px rgba(232,107,54,.13)!important}
+        #main-content button:not(.nav-link):not(.tab-btn):not([class~="rounded-full"]){border-radius:10px!important;box-shadow:0 3px 9px rgba(32,42,58,.07)!important}
+        @media(max-width:1023px) and (min-width:768px){#main-nav:not(.hidden){max-width:calc(100vw - 24px)!important;padding:5px!important}#main-nav .nav-link{padding:8px 9px;font-size:9px;gap:6px}}
+        @media(max-width:767px){
+            #main-content{width:100%!important;margin:0!important;padding:16px 12px calc(112px + env(safe-area-inset-bottom))!important}
+            #main-content>section>.glass-panel,#main-content>section>#form-container{padding:18px!important;border-radius:16px!important;box-shadow:0 12px 32px rgba(32,42,58,.08)!important}
+            #main-nav:not(.hidden){top:auto!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;left:10px!important;width:auto!important;max-width:none!important;height:auto;min-height:68px;margin:0!important;padding:6px!important;flex-direction:row;justify-content:space-around;gap:2px;overflow-x:auto;overflow-y:visible;transform:none!important;border:1px solid rgba(218,224,233,.88)!important;border-radius:22px!important;background:rgba(255,255,255,.9)!important;box-shadow:0 10px 32px rgba(33,44,61,.18)!important;backdrop-filter:blur(22px) saturate(155%)!important}
+            .dark #main-nav:not(.hidden){border-color:rgba(90,105,123,.56)!important;background:rgba(31,39,52,.94)!important;box-shadow:0 10px 30px rgba(0,0,0,.38)!important}
+            #main-nav .nav-link{flex:1 1 0;width:auto;min-width:0;min-height:54px;flex-direction:column;justify-content:center;gap:3px;padding:6px 1px;border:0;border-radius:15px!important;font-size:8px;font-weight:800;letter-spacing:0;text-align:center;white-space:normal}
+            #main-nav .nav-link svg{width:19px!important;height:19px!important;flex:0 0 19px}
+            #main-nav .nav-link span{display:inline!important;font-size:8px;line-height:1.05;overflow-wrap:anywhere}
+            #main-nav .nav-link.active{background:var(--app-accent-soft)!important;box-shadow:none!important;color:var(--app-accent)!important}
+            #main-nav #btn-logout{margin:0}
+            #mobile-menu-toggle{display:none!important}
+            #users-list .admin-user-row{padding:.8rem!important;border-radius:12px!important}
+            #lista-facturas .history-document-card,#lista-cobros .history-document-card{border-radius:11px!important}
+        }
+        /* Mismo ancho y alto base en todas las secciones con cabecera y pestañas */
+        #sec-crear,#sec-registros,#sec-cobros,#sec-analisis,#sec-licencias,#sec-usuarios{width:100%;max-width:1120px;margin-inline:auto}
+        #sec-crear>#form-container,#sec-registros>.glass-panel,#sec-cobros>.glass-panel,#sec-analisis>.glass-panel,#sec-licencias>.glass-panel,#sec-usuarios>.glass-panel{min-height:640px;margin-bottom:0!important}
+        @media(max-width:767px){#sec-crear>#form-container,#sec-registros>.glass-panel,#sec-cobros>.glass-panel,#sec-analisis>.glass-panel,#sec-licencias>.glass-panel,#sec-usuarios>.glass-panel{min-height:0}}
+        /* Paleta única: sin azules ni índigos */
+        :root{accent-color:#e86b36}
+        :root *,:root ::before,:root ::after{--tw-ring-color:rgba(232,107,54,.35)}
+        ::selection{background:rgba(232,107,54,.25)}
+        .bg-indigo-50,.bg-indigo-100,.bg-sky-50,.bg-sky-100,.bg-violet-50,.bg-violet-100{background-color:rgba(232,107,54,.1)!important}
+        .bg-indigo-500,.bg-indigo-600,.bg-indigo-700{background-color:var(--sys-accent)!important}
+        .text-indigo-400,.text-indigo-500,.text-sky-600,.text-violet-600{color:var(--sys-accent)!important}
+        .text-blue-300,.text-blue-700,.text-blue-800,.text-blue-900{color:var(--app-ink)!important}
+        .border-blue-100,.border-blue-200,.border-blue-800,.border-indigo-100,.border-indigo-200,.border-indigo-300{border-color:rgba(232,107,54,.35)!important}
+        .shadow-indigo-600\/20,.shadow-indigo-600\/30{box-shadow:0 18px 35px -12px rgba(232,107,54,.4)!important}
+        .dark .dark\:text-blue-200,.dark .dark\:text-blue-400,.dark .dark\:text-indigo-400{color:var(--app-accent)!important}
+        .dark .dark\:bg-blue-900\/20,.dark .dark\:bg-blue-900\/30,.dark .dark\:bg-indigo-900\/10{background-color:rgba(232,107,54,.14)!important}
+        .dark .dark\:border-blue-800,.dark .dark\:border-blue-900,.dark .dark\:border-indigo-800\/50{border-color:rgba(232,107,54,.4)!important}
+        /* Acceso */
+        .login-screen{background:radial-gradient(1100px 560px at 88% -8%,rgba(232,107,54,.16),transparent 60%),radial-gradient(900px 520px at -8% 108%,rgba(37,52,71,.12),transparent 56%),var(--app-bg)!important;padding:1.25rem;overflow-y:auto}
+        .login-card{width:100%;max-width:410px;margin:auto;padding:2.25rem 2rem 1.75rem;background:var(--app-surface);border:1px solid var(--app-line);border-radius:24px;box-shadow:0 30px 70px -24px rgba(32,42,58,.3),0 4px 14px rgba(32,42,58,.06)}
+        .login-brand{text-align:center;margin-bottom:1.75rem}
+        .login-logo{width:92px;height:92px;margin:0 auto .9rem;display:flex;align-items:center;justify-content:center}
+        .login-logo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(32,42,58,.18))}
+        .login-brand h2{font-size:1.55rem;font-weight:900;letter-spacing:-.02em;text-transform:uppercase;color:var(--app-ink)}
+        .login-brand p{margin-top:.25rem;font-size:.65rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--app-muted)}
+        .login-form{display:flex;flex-direction:column;gap:1.1rem;animation:fadeIn .35s ease-out}
+        .login-form.hidden{display:none!important}
+        .login-intro{text-align:center;font-size:.85rem;line-height:1.45;color:var(--app-muted)}
+        .login-intro strong{display:block;margin-bottom:.15rem;font-size:1.05rem;font-weight:800;color:var(--app-ink)}
+        .login-field{display:flex;flex-direction:column;gap:.45rem}
+        .login-field label{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--app-muted)}
+        .login-field input{width:100%;min-height:50px;padding:.9rem 1rem;border:1.5px solid var(--app-line);border-radius:12px;background:var(--app-surface-muted);color:var(--app-ink);font-weight:600;outline:none;transition:border-color .18s,box-shadow .18s,background-color .18s}
+        .login-field input[type="password"]{text-align:center;letter-spacing:.55em;font-size:1.25rem!important;font-weight:800}
+        .login-field input::placeholder{letter-spacing:normal;color:#a3abb8;font-weight:500}
+        .login-field input:focus{border-color:var(--app-accent);background:var(--app-surface);box-shadow:0 0 0 4px rgba(232,107,54,.14)}
+        #login-screen .login-submit{width:100%;margin-top:.25rem;padding:1rem;border:0;border-radius:12px!important;background-image:linear-gradient(135deg,#f58a56,#e86b36 60%,#d85a27)!important;background-color:#e86b36;color:#fff;font-size:.78rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 14px 26px -12px rgba(232,107,54,.7)}
+        #login-screen .login-submit:not(:disabled):hover{transform:none;filter:brightness(1.05)}
+        #login-screen .login-submit:not(:disabled):active{transform:scale(.985)}
+        .login-status{display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:.15rem;font-size:.7rem;font-weight:700;color:var(--app-muted)}
+        .login-status::before{content:'';width:.5rem;height:.5rem;border-radius:50%;background:#c9a24a;animation:loginPulse 1.2s ease-in-out infinite}
+        .login-status[data-state="ready"]::before{background:#3f9d6b;animation:none}
+        .login-status[data-state="error"]::before{background:#cf5a4a;animation:none}
+        @keyframes loginPulse{50%{opacity:.35}}
+        @media(max-width:480px){.login-card{padding:1.75rem 1.25rem 1.4rem;border-radius:20px}.login-logo{width:76px;height:76px}}
+        /* Base y tipografía */
+        html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+        body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+        ::placeholder{color:#a3abb8;font-weight:500}
+        button:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--app-accent);outline-offset:2px}
+        #main-content section h2{font-size:clamp(1.45rem,3vw,2rem)!important;line-height:1.15!important;letter-spacing:-.02em}
+        #main-content label.block{letter-spacing:.07em}
+        #main-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),#main-content select{min-height:48px}
+        #main-content select{appearance:none;-webkit-appearance:none;padding-right:2.6rem!important;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23737d8d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>")!important;background-repeat:no-repeat!important;background-position:right .95rem center!important;background-size:1rem!important}
+        /* Control segmentado de pestañas */
+        div:has(>.tab-btn){background:var(--app-bg)!important;border-radius:14px!important;padding:4px!important;box-shadow:inset 0 0 0 1px var(--app-line)!important;gap:2px}
+        .tab-btn{border-radius:11px!important;padding:.7rem 1.4rem;font-size:.72rem;letter-spacing:.06em;color:var(--app-muted)}
+        .tab-btn:not(.active-tab):hover{background:rgba(32,42,58,.05);color:var(--app-ink)}
+        .tab-btn.active-tab,.dark .tab-btn.active-tab{background:var(--app-surface)!important;background-image:none!important;color:var(--app-ink)!important;box-shadow:0 2px 8px rgba(32,42,58,.12),0 0 0 1px var(--app-line)!important}
+        /* Estados vacíos */
+        [class*="py-20"][class*="opacity-30"]{padding:3.25rem 1rem!important;opacity:1!important;font-size:.8rem!important;letter-spacing:.14em!important;color:var(--app-muted)!important;border:1.5px dashed var(--app-line);border-radius:14px;background:var(--app-surface-muted)}
+        /* Aviso */
+        #toast{top:14px!important;left:0!important;right:0!important;width:max-content!important;max-width:calc(100vw - 28px);margin-inline:auto!important;padding:.8rem 1.25rem!important;border-radius:14px!important;border:0!important;background:var(--app-navy)!important;color:#fff!important;font-size:.82rem!important;opacity:0;pointer-events:none;transition:transform .35s ease,opacity .25s ease;box-shadow:0 14px 34px -10px rgba(20,28,40,.5)!important}
+        @media(min-width:768px){#toast{top:92px!important}}
+        /* Diálogos */
+        #confirm-modal,#cliente-choice-modal{background:rgba(24,32,45,.55)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+        #confirm-modal>div,#cliente-choice-modal>div{background:var(--app-surface)!important;border:1px solid var(--app-line)!important;border-radius:22px!important;padding:1.75rem!important;box-shadow:0 30px 70px -20px rgba(24,32,45,.45)!important}
+        #confirm-modal:not(.hidden)>div,#cliente-choice-modal:not(.hidden)>div{animation:popIn .18s ease-out}
+        @keyframes popIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+        #confirm-modal h3,#cliente-choice-modal h3{font-size:1.15rem;letter-spacing:-.01em}
+        #confirm-modal button,#cliente-choice-modal button{border-radius:12px!important}
+        /* Interacción */
+        #sec-analisis .admin-shortcut{transition:border-color .15s,box-shadow .15s,background-color .15s}
+        #sec-analisis .admin-shortcut:hover{border-color:var(--app-accent);background:var(--app-accent-soft);box-shadow:0 6px 16px rgba(232,107,54,.12)}
+        @media(hover:hover){button:not(.nav-link):not(.tab-btn):not(:disabled):hover{transform:translateY(-1px)}}
+        @media(hover:none){button:not(.nav-link):not(.tab-btn):not(:disabled):hover{transform:none;filter:none}.history-document-card:hover{transform:none!important}}
+        @media(max-width:767px){#main-nav .nav-link span{font-size:9px!important}}
+        @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
     </style>
     <!-- PWA / Home screen icons -->
     <link rel="apple-touch-icon" sizes="180x180" href="https://www.image2url.com/r2/default/images/1783033708170-dd290dcc-2a89-4597-b84a-c43e08db1e67.png">
     <link rel="icon" type="image/png" sizes="192x192" href="https://www.image2url.com/r2/default/images/1783033708170-dd290dcc-2a89-4597-b84a-c43e08db1e67.png">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#f1f3f8">
 <style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.-bottom-20{bottom:-5rem}.-left-20{left:-5rem}.-right-20{right:-5rem}.-top-20{top:-5rem}.bottom-6{bottom:1.5rem}.left-4{left:1rem}.left-5{left:1.25rem}.right-4{right:1rem}.right-5{right:1.25rem}.top-4{top:1rem}.top-5{top:1.25rem}.bottom-4{bottom:1rem}.left-0{left:0px}.z-10{z-index:10}.z-50{z-index:50}.z-\[10000\]{z-index:10000}.z-\[90\]{z-index:90}.z-\[9995\]{z-index:9995}.z-\[9999\]{z-index:9999}.col-span-1{grid-column:span 1 / span 1}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-10{margin-bottom:2.5rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.ml-1{margin-left:0.25rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-4{margin-top:1rem}.mb-0\.5{margin-bottom:0.125rem}.mb-5{margin-bottom:1.25rem}.mt-0\.5{margin-top:0.125rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.mb-1\.5{margin-bottom:0.375rem}.mb-3{margin-bottom:0.75rem}.mt-16{margin-top:4rem}.mt-3{margin-top:0.75rem}.mt-auto{margin-top:auto}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-16{height:4rem}.h-32{height:8rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-64{height:16rem}.h-full{height:100%}.h-6{height:1.5rem}.h-\[1px\]{height:1px}.h-20{height:5rem}.h-auto{height:auto}.max-h-16{max-height:4rem}.max-h-24{max-height:6rem}.min-h-screen{min-height:100vh}.min-h-\[700px\]{min-height:700px}.min-h-\[100px\]{min-height:100px}.min-h-\[70px\]{min-height:70px}.min-h-\[900px\]{min-height:900px}.w-16{width:4rem}.w-32{width:8rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-64{width:16rem}.w-full{width:100%}.w-11{width:2.75rem}.w-12{width:3rem}.w-1\/2{width:50%}.w-2\/5{width:40%}.w-3\/5{width:60%}.w-80{width:20rem}.w-\[10\%\]{width:10%}.w-\[12\%\]{width:12%}.w-\[15\%\]{width:15%}.w-\[18\%\]{width:18%}.w-\[20\%\]{width:20%}.w-\[22\%\]{width:22%}.w-\[25\%\]{width:25%}.w-\[28\%\]{width:28%}.w-\[30\%\]{width:30%}.w-\[35\%\]{width:35%}.w-\[40\%\]{width:40%}.w-\[45\%\]{width:45%}.w-\[55\%\]{width:55%}.w-\[78\%\]{width:78%}.w-\[8\%\]{width:8%}.min-w-\[50px\]{min-width:50px}.min-w-\[120px\]{min-width:120px}.max-w-5xl{max-width:64rem}.max-w-lg{max-width:32rem}.max-w-sm{max-width:24rem}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.flex-1{flex:1 1 0%}.flex-shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.table-fixed{table-layout:fixed}.border-collapse{border-collapse:collapse}.translate-y-\[-150\%\]{--tw-translate-y:-150%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.scale-100{--tw-scale-x:1;--tw-scale-y:1;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.resize-none{resize:none}.appearance-none{-webkit-appearance:none;appearance:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-7{grid-template-columns:repeat(7, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-5{gap:1.25rem}.gap-8{gap:2rem}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.self-center{align-self:center}.overflow-hidden{overflow:hidden}.overflow-visible{overflow:visible}.overflow-x-hidden{overflow-x:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-pre-wrap{white-space:pre-wrap}.break-words{overflow-wrap:break-word}.break-all{word-break:break-all}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-\[1\.1rem\]{border-radius:1.1rem}.rounded-\[2\.5rem\]{border-radius:2.5rem}.rounded-\[2rem\]{border-radius:2rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.rounded-\[1rem\]{border-radius:1rem}.rounded-lg{border-radius:0.5rem}.border{border-width:1px}.border-2{border-width:2px}.border-t{border-top-width:1px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t-\[4px\]{border-top-width:4px}.border-b-4{border-bottom-width:4px}.border-t-4{border-top-width:4px}.border-t-\[3px\]{border-top-width:3px}.border-dashed{border-style:dashed}.border-blue-100{--tw-border-opacity:1;border-color:rgb(219 234 254 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-transparent{border-color:transparent}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-red-200{--tw-border-opacity:1;border-color:rgb(254 202 202 / var(--tw-border-opacity, 1))}.border-red-50{--tw-border-opacity:1;border-color:rgb(254 242 242 / var(--tw-border-opacity, 1))}.border-slate-400{--tw-border-opacity:1;border-color:rgb(148 163 184 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-900{--tw-border-opacity:1;border-color:rgb(15 23 42 / var(--tw-border-opacity, 1))}.border-blue-500{--tw-border-opacity:1;border-color:rgb(59 130 246 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.bg-\[\#F8F9FA\]{--tw-bg-opacity:1;background-color:rgb(248 249 250 / var(--tw-bg-opacity, 1))}.bg-blue-100{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-500\/10{background-color:rgb(59 130 246 / 0.1)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-purple-500\/10{background-color:rgb(168 85 247 / 0.1)}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-900\/95{background-color:rgb(15 23 42 / 0.95)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-blue-50\/50{background-color:rgb(239 246 255 / 0.5)}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.bg-transparent{background-color:transparent}.bg-slate-50\/30{background-color:rgb(248 250 252 / 0.3)}.object-contain{object-fit:contain}.p-1\.5{padding:0.375rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.p-2{padding:0.5rem}.p-5{padding:1.25rem}.p-10{padding:2.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-32{padding-bottom:8rem}.pl-6{padding-left:1.5rem}.pt-6{padding-top:1.5rem}.pt-8{padding-top:2rem}.pb-3{padding-bottom:0.75rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.pt-5{padding-top:1.25rem}.pb-4{padding-bottom:1rem}.pl-12{padding-left:3rem}.pr-4{padding-right:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[8px\]{font-size:8px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[11px\]{font-size:11px}.font-\[900\]{font-weight:900}.font-\[950\]{font-weight:950}.font-black{font-weight:900}.font-bold{font-weight:700}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.leading-none{line-height:1}.leading-tight{line-height:1.25}.tracking-\[0\.2em\]{letter-spacing:0.2em}.tracking-\[0\.3em\]{letter-spacing:0.3em}.tracking-\[0\.5em\]{letter-spacing:0.5em}.tracking-tighter{letter-spacing:-0.05em}.tracking-widest{letter-spacing:0.1em}.tracking-\[0\.25em\]{letter-spacing:0.25em}.tracking-\[0\.4em\]{letter-spacing:0.4em}.tracking-tight{letter-spacing:-0.025em}.text-\[\#111111\]{--tw-text-opacity:1;color:rgb(17 17 17 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-blue-500{--tw-text-opacity:1;color:rgb(59 130 246 / var(--tw-text-opacity, 1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234 / var(--tw-text-opacity, 1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-blue-900{--tw-text-opacity:1;color:rgb(30 58 138 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.opacity-70{opacity:0.7}.opacity-80{opacity:0.8}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-blue-600\/20{--tw-shadow-color:rgb(37 99 235 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-blue-600\/30{--tw-shadow-color:rgb(37 99 235 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-red-500\/30{--tw-shadow-color:rgb(239 68 68 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-slate-900\/30{--tw-shadow-color:rgb(15 23 42 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.blur-3xl{--tw-blur:blur(64px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-2xl{--tw-drop-shadow:drop-shadow(0 25px 25px rgb(0 0 0 / 0.15));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.placeholder\:text-sm::placeholder{font-size:0.875rem;line-height:1.25rem}.placeholder\:font-medium::placeholder{font-weight:500}.placeholder\:tracking-normal::placeholder{letter-spacing:0em}.after\:absolute::after{content:var(--tw-content);position:absolute}.after\:left-\[2px\]::after{content:var(--tw-content);left:2px}.after\:top-\[2px\]::after{content:var(--tw-content);top:2px}.after\:h-5::after{content:var(--tw-content);height:1.25rem}.after\:w-5::after{content:var(--tw-content);width:1.25rem}.after\:rounded-full::after{content:var(--tw-content);border-radius:9999px}.after\:border::after{content:var(--tw-content);border-width:1px}.after\:border-slate-300::after{content:var(--tw-content);--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.after\:bg-white::after{content:var(--tw-content);--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.after\:transition-all::after{content:var(--tw-content);transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.after\:content-\[\'\'\]::after{--tw-content:'';content:var(--tw-content)}.hover\:-translate-y-1:hover{--tw-translate-y:-0.25rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:-translate-y-2:hover{--tw-translate-y:-0.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:scale-110:hover{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-blue-400:hover{--tw-border-opacity:1;border-color:rgb(96 165 250 / var(--tw-border-opacity, 1))}.hover\:bg-blue-50:hover{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-500:hover{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.hover\:bg-red-600:hover{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-600:hover{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-red-100:hover{--tw-bg-opacity:1;background-color:rgb(254 226 226 / var(--tw-bg-opacity, 1))}.hover\:text-blue-600:hover{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.hover\:text-blue-500:hover{--tw-text-opacity:1;color:rgb(59 130 246 / var(--tw-text-opacity, 1))}.hover\:opacity-90:hover{opacity:0.9}.focus\:border-blue-500:focus{--tw-border-opacity:1;border-color:rgb(59 130 246 / var(--tw-border-opacity, 1))}.focus\:ring-4:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-blue-500\/20:focus{--tw-ring-color:rgb(59 130 246 / 0.2)}.focus\:ring-blue-500\/10:focus{--tw-ring-color:rgb(59 130 246 / 0.1)}.focus\:ring-red-500\/20:focus{--tw-ring-color:rgb(239 68 68 / 0.2)}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.peer:checked ~ .peer-checked\:bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.peer:checked ~ .peer-checked\:after\:translate-x-full::after{content:var(--tw-content);--tw-translate-x:100%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.peer:checked ~ .peer-checked\:after\:border-white::after{content:var(--tw-content);--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.peer:focus ~ .peer-focus\:outline-none{outline:2px solid transparent;outline-offset:2px}.dark\:divide-slate-800\/50:is(.dark *) > :not([hidden]) ~ :not([hidden]){border-color:rgb(30 41 59 / 0.5)}.dark\:border-blue-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(30 64 175 / var(--tw-border-opacity, 1))}.dark\:border-slate-600:is(.dark *){--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.dark\:border-slate-700:is(.dark *){--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.dark\:border-slate-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.dark\:border-blue-900:is(.dark *){--tw-border-opacity:1;border-color:rgb(30 58 138 / var(--tw-border-opacity, 1))}.dark\:border-red-900:is(.dark *){--tw-border-opacity:1;border-color:rgb(127 29 29 / var(--tw-border-opacity, 1))}.dark\:bg-\[\#111111\]:is(.dark *){--tw-bg-opacity:1;background-color:rgb(17 17 17 / var(--tw-bg-opacity, 1))}.dark\:bg-black\/90:is(.dark *){background-color:rgb(0 0 0 / 0.9)}.dark\:bg-blue-600\/20:is(.dark *){background-color:rgb(37 99 235 / 0.2)}.dark\:bg-blue-900\/20:is(.dark *){background-color:rgb(30 58 138 / 0.2)}.dark\:bg-blue-900\/30:is(.dark *){background-color:rgb(30 58 138 / 0.3)}.dark\:bg-purple-600\/20:is(.dark *){background-color:rgb(147 51 234 / 0.2)}.dark\:bg-red-900\/30:is(.dark *){background-color:rgb(127 29 29 / 0.3)}.dark\:bg-slate-800:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-800\/50:is(.dark *){background-color:rgb(30 41 59 / 0.5)}.dark\:bg-slate-800\/80:is(.dark *){background-color:rgb(30 41 59 / 0.8)}.dark\:bg-slate-800\/90:is(.dark *){background-color:rgb(30 41 59 / 0.9)}.dark\:bg-slate-900:is(.dark *){--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.dark\:bg-white:is(.dark *){--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.dark\:bg-blue-600:is(.dark *){--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.dark\:bg-emerald-900\/20:is(.dark *){background-color:rgb(6 78 59 / 0.2)}.dark\:bg-slate-700:is(.dark *){--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.dark\:bg-slate-800\/30:is(.dark *){background-color:rgb(30 41 59 / 0.3)}.dark\:text-\[\#E5E7EB\]:is(.dark *){--tw-text-opacity:1;color:rgb(229 231 235 / var(--tw-text-opacity, 1))}.dark\:text-blue-400:is(.dark *){--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.dark\:text-blue-600:is(.dark *){--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.dark\:text-slate-300:is(.dark *){--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.dark\:text-slate-400:is(.dark *){--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.dark\:text-slate-900:is(.dark *){--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.dark\:text-white:is(.dark *){--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.dark\:text-blue-200:is(.dark *){--tw-text-opacity:1;color:rgb(191 219 254 / var(--tw-text-opacity, 1))}.dark\:text-emerald-400:is(.dark *){--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.dark\:text-red-300:is(.dark *){--tw-text-opacity:1;color:rgb(252 165 165 / var(--tw-text-opacity, 1))}.dark\:hover\:bg-blue-900\/20:hover:is(.dark *){background-color:rgb(30 58 138 / 0.2)}.dark\:hover\:bg-slate-700:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-blue-500:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.dark\:hover\:bg-slate-800\/50:hover:is(.dark *){background-color:rgb(30 41 59 / 0.5)}@media (min-width: 375px){.xs\:inline{display:inline}}@media (min-width: 640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:w-auto{width:auto}.sm\:flex-grow{flex-grow:1}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-start{align-items:flex-start}.sm\:items-baseline{align-items:baseline}.sm\:justify-between{justify-content:space-between}.sm\:p-6{padding:1.5rem}.sm\:text-\[10px\]{font-size:10px}.sm\:text-\[9px\]{font-size:9px}.sm\:text-base{font-size:1rem;line-height:1.5rem}}@media (min-width: 768px){.md\:bottom-auto{bottom:auto}.md\:left-1\/2{left:50%}.md\:left-auto{left:auto}.md\:right-auto{right:auto}.md\:top-6{top:1.5rem}.md\:col-span-2{grid-column:span 2 / span 2}.md\:mb-8{margin-bottom:2rem}.md\:min-h-\[900px\]{min-height:900px}.md\:w-auto{width:auto}.md\:w-72{width:18rem}.md\:w-\[800px\]{width:800px}.md\:min-w-\[110px\]{min-width:110px}.md\:min-w-\[220px\]{min-width:220px}.md\:max-w-none{max-width:none}.md\:flex-none{flex:none}.md\:-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-start{align-items:flex-start}.md\:items-end{align-items:flex-end}.md\:items-center{align-items:center}.md\:justify-start{justify-content:flex-start}.md\:justify-center{justify-content:center}.md\:gap-2{gap:0.5rem}.md\:gap-0{gap:0px}.md\:gap-6{gap:1.5rem}.md\:rounded-\[2\.5rem\]{border-radius:2.5rem}.md\:border-t-0{border-top-width:0px}.md\:p-10{padding:2.5rem}.md\:p-12{padding:3rem}.md\:p-8{padding:2rem}.md\:p-6{padding:1.5rem}.md\:p-14{padding:3.5rem}.md\:pb-10{padding-bottom:2.5rem}.md\:pt-32{padding-top:8rem}.md\:pt-0{padding-top:0px}.md\:pl-12{padding-left:3rem}.md\:text-left{text-align:left}.md\:text-right{text-align:right}.md\:text-4xl{font-size:2.25rem;line-height:2.5rem}.md\:text-5xl{font-size:3rem;line-height:1}.md\:text-2xl{font-size:1.5rem;line-height:2rem}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}.md\:text-base{font-size:1rem;line-height:1.5rem}.md\:text-xl{font-size:1.25rem;line-height:1.75rem}.md\:text-xs{font-size:0.75rem;line-height:1rem}}@media (min-width: 1280px){.xl\:w-auto{width:auto}.xl\:flex-row{flex-direction:row}.xl\:items-center{align-items:center}}</style></head>
 <body class="pb-32 md:pb-10 bg-[#F8F9FA] text-[#111111] dark:bg-[#111111] dark:text-[#E5E7EB] transition-colors duration-500 min-h-screen" id="main-body">
 
@@ -155,34 +393,29 @@
     
 
     <!-- PANTALLA DE ACCESO -->
-    <div id="login-screen" class="fixed inset-0 z-[9995] bg-white dark:bg-[#111111] flex items-center justify-center transition-all duration-500">
-        <div class="bg-transparent rounded-none shadow-none max-w-none w-full min-h-screen p-8 md:p-10 relative overflow-hidden transform transition-all flex flex-col justify-center">
-            <div class="text-center mb-8">
-                <div class="w-32 h-32 mx-auto mb-4 flex items-center justify-center relative overflow-visible">
-                    <img src="https://www.image2url.com/r2/default/images/1783033853148-8f1703b1-7ca0-4ad9-8858-f871b23208ee.png" alt="Logo Nodian" class="w-full h-full object-contain drop-shadow-2xl relative z-10 transition-transform duration-500 hover:scale-105">
+    <div id="login-screen" class="login-screen fixed inset-0 z-[9995] flex items-center justify-center transition-all duration-500">
+        <div class="login-card">
+            <div class="login-brand">
+                <div class="login-logo">
+                    <img src="https://www.image2url.com/r2/default/images/1783033853148-8f1703b1-7ca0-4ad9-8858-f871b23208ee.png" alt="Logo Nodian">
                 </div>
-                <h2 class="text-3xl font-[950] text-slate-900 dark:text-white uppercase tracking-tighter">FACTURAS</h2>
-                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-[0.3em] mt-1">EQB STUDIO</p>
+                <h2>Facturas</h2>
+                <p>EQB Studio</p>
             </div>
 
-            <div id="login-setup-view" class="hidden space-y-4 animate-fade-in">
-                <div class="bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 p-3 rounded-xl text-[10px] font-bold text-center border border-blue-100 dark:border-blue-800 mb-2 leading-relaxed">
-                    Crea el <span class="font-black">Super Administrador</span> maestro para iniciar el sistema.
-                </div>
-                <input type="text" id="setup-admin-name" placeholder="Tu Nombre" class="w-full px-5 py-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-bold focus:border-blue-500 outline-none text-center">
-                <input type="password" id="setup-admin-pin" placeholder="Crea un PIN (4 dígitos)" maxlength="4" inputmode="numeric" class="w-full px-5 py-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-center text-xl tracking-[0.5em] font-black focus:border-blue-500 outline-none placeholder:tracking-normal placeholder:font-medium placeholder:text-sm">
-                <button onclick="setupAdmin()" class="w-full bg-blue-600 text-white font-[900] py-4 rounded-xl shadow-xl shadow-blue-600/20 uppercase tracking-[0.2em] text-xs hover:bg-blue-500 transition-all mt-2 flex justify-center items-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> Activar Sistema
-                </button>
+            <div id="login-setup-view" class="hidden login-form">
+                <p class="login-intro"><strong>Primer acceso</strong>Crea el Super Administrador para iniciar el sistema.</p>
+                <div class="login-field"><label for="setup-admin-name">Nombre</label><input type="text" id="setup-admin-name" placeholder="Tu nombre" autocomplete="username"></div>
+                <div class="login-field"><label for="setup-admin-pin">PIN de 4 dígitos</label><input type="password" id="setup-admin-pin" placeholder="••••" maxlength="4" inputmode="numeric" autocomplete="new-password"></div>
+                <button type="button" onclick="setupAdmin()" class="login-submit">Activar sistema</button>
             </div>
 
-            <div id="login-auth-view" class="space-y-4 animate-fade-in">
-                <p class="text-xs font-black text-slate-500 dark:text-slate-400 text-center uppercase tracking-widest mb-2">Ingresa a tu cuenta</p>
-                <input type="text" id="login-username" placeholder="Nombre de usuario" class="w-full px-5 py-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-bold focus:border-blue-500 outline-none text-center">
-                <input type="password" id="login-pin" placeholder="Ingresa tu PIN" maxlength="4" inputmode="numeric" class="w-full px-5 py-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-center text-xl tracking-[0.5em] font-black focus:border-blue-500 outline-none placeholder:tracking-normal placeholder:font-medium placeholder:text-sm">
-                <button onclick="loginUser()" class="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-[900] py-4 rounded-xl shadow-xl uppercase tracking-[0.2em] text-xs hover:opacity-90 active:scale-[0.98] transition-all mt-2 flex justify-center items-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg> Ingresar
-                </button>
+            <div id="login-auth-view" class="login-form">
+                <p class="login-intro"><strong>Bienvenido</strong>Ingresa con tu usuario y tu PIN.</p>
+                <div class="login-field"><label for="login-username">Usuario</label><input type="text" id="login-username" placeholder="Tu nombre de usuario" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+                <div class="login-field"><label for="login-pin">PIN</label><input type="password" id="login-pin" placeholder="••••" maxlength="4" inputmode="numeric" autocomplete="current-password"></div>
+                <button type="button" id="login-submit" onclick="loginUser()" class="login-submit" disabled>Ingresar</button>
+                <p id="login-status" class="login-status" data-state="loading">Conectando con el servidor…</p>
             </div>
         </div>
     </div>
@@ -242,6 +475,14 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
             <span class="hidden xs:inline">Panel</span>
         </button>
+        <button onclick="showSection('licencias')" id="nav-licencias" class="nav-link flex-1 md:flex-none px-3 py-3 text-[9px] sm:text-[10px] font-black uppercase tracking-widest flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-2 min-w-[50px]" style="display: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <span class="hidden xs:inline">Licencias</span>
+        </button>
+        <button onclick="showSection('usuarios')" id="nav-usuarios" class="nav-link flex-1 md:flex-none px-3 py-3 text-[9px] sm:text-[10px] font-black uppercase tracking-widest flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-2 min-w-[50px]" style="display: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span class="hidden xs:inline">Usuarios</span>
+        </button>
         <button onclick="showSection('clientes')" id="nav-clientes" class="nav-link flex-1 md:flex-none px-3 py-3 text-[9px] sm:text-[10px] font-black uppercase tracking-widest flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-2 min-w-[50px]">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
             <span class="hidden xs:inline">Clientes</span>
@@ -250,7 +491,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0.33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0.33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
             <span class="hidden xs:inline">Ajustes</span>
         </button>
-        <button type="button" onclick="logoutUser()" id="btn-logout" aria-label="Cerrar sesión" title="Cerrar sesión" class="nav-link flex-1 md:flex-none px-3 py-3 text-[9px] sm:text-[10px] font-black uppercase tracking-widest flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-2 min-w-[50px] text-red-600 dark:text-red-400 hidden">
+        <button type="button" onclick="confirmLogout()" id="btn-logout" aria-label="Cerrar sesión" title="Cerrar sesión" class="nav-link flex-1 md:flex-none px-3 py-3 text-[9px] sm:text-[10px] font-black uppercase tracking-widest flex flex-col md:flex-row items-center justify-center gap-1.5 md:gap-2 min-w-[50px] text-red-600 dark:text-red-400 hidden">
             <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                 <path d="M16 17l5-5-5-5"></path>
@@ -265,36 +506,54 @@
         <!-- SECCIÓN: PANEL DE ADMINISTRACIÓN -->
         <section id="sec-analisis" class="section-content">
             <div class="glass-panel rounded-[2.5rem] shadow-xl p-8 md:p-12 mb-8 relative overflow-hidden">
-                <div class="absolute -right-20 -top-20 w-64 h-64 bg-blue-500/10 dark:bg-blue-600/20 rounded-full blur-3xl"></div>
-                <div class="absolute -left-20 -bottom-20 w-64 h-64 bg-purple-500/10 dark:bg-purple-600/20 rounded-full blur-3xl"></div>
+                <div class="admin-panel-header">
+                    <h2 class="font-[950] text-slate-900 dark:text-white uppercase">Panel del Administrador</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest mt-1">Resumen y gestión de licencias</p>
+                </div>
                 
-                <h2 class="text-3xl md:text-5xl font-[950] text-slate-900 dark:text-white uppercase tracking-tighter relative z-10">Panel de Control</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-[0.3em] mb-10 relative z-10">Métricas y Gestión del Sistema</p>
-                
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10 mb-10">
-                    <div class="bg-blue-600 rounded-[2rem] p-6 shadow-xl shadow-blue-600/20 text-white transform hover:-translate-y-2 transition-transform duration-300">
-                        <div class="flex justify-between items-start mb-2">
-                            <p class="text-[10px] font-black uppercase tracking-widest opacity-80">Licencias Activas</p>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-80"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+
+                <div id="admin-tab-overview">
+                    <div class="admin-metrics">
+                        <div class="admin-metric">
+                            <div class="flex justify-between items-start mb-2"><p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Licencias registradas</p></div>
+                            <h3 class="text-4xl font-[950] tracking-tighter" id="stat-licenses">1</h3>
                         </div>
-                        <h3 class="text-4xl font-[950] tracking-tighter break-words" id="stat-licenses">1</h3>
+                        <div class="admin-metric">
+                            <div class="flex justify-between items-start mb-2"><p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Facturas emitidas</p></div>
+                            <h3 class="text-4xl font-[950] tracking-tighter" id="stat-count">73</h3>
+                        </div>
+                        <div class="admin-metric">
+                            <div class="flex justify-between items-start mb-2"><p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Por vencer (5 días)</p></div>
+                            <h3 class="text-4xl font-[950] tracking-tighter" id="stat-expiring">0</h3>
+                        </div>
+                        <div class="admin-metric">
+                            <div class="flex justify-between items-start mb-2"><p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Suspendidas o vencidas</p></div>
+                            <h3 class="text-4xl font-[950] tracking-tighter" id="stat-inactive">0</h3>
+                        </div>
                     </div>
-                    <div class="bg-white dark:bg-slate-800 rounded-[2rem] p-6 shadow-xl border border-slate-100 dark:border-slate-700 transform hover:-translate-y-2 transition-transform duration-300">
-                        <div class="flex justify-between items-start mb-2">
-                            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Facturas Emitidas</p>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                        </div>
-                        <h3 class="text-4xl font-[950] text-slate-900 dark:text-white tracking-tighter" id="stat-count">73</h3>
+                    <div class="admin-shortcuts">
+                        <button type="button" onclick="showSection('licencias')" class="admin-shortcut"><strong>Activar licencia</strong><span>Crear un acceso nuevo con sus permisos</span></button>
+                        <button type="button" onclick="showSection('usuarios')" class="admin-shortcut"><strong>Usuarios y clientes</strong><span>Renovar, suspender o eliminar accesos</span></button>
                     </div>
                 </div>
+            </div>
+        </section>
 
-                <div class="relative z-10 border-t border-slate-100 dark:border-slate-800 pt-8 mt-4">
-                    <h2 class="text-3xl md:text-4xl font-[950] text-slate-900 dark:text-white uppercase tracking-tighter mb-2">Venta de Licencias</h2>
-                    <p class="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-[0.3em] mb-8">Activa y gestiona cuentas de clientes</p>
+        <!-- SECCIÓN: LICENCIAS (ADMIN) -->
+        <section id="sec-licencias" class="section-content hidden">
+            <div class="glass-panel rounded-[2.5rem] shadow-xl p-8 md:p-12">
+                <div class="admin-panel-header">
+                    <h2 class="font-[950] text-slate-900 dark:text-white uppercase">Licencias</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest mt-1">Activar nuevos accesos</p>
+                </div>
+                <div class="admin-license-section">
                     
-                    <div class="bg-blue-50 dark:bg-slate-800/80 p-6 md:p-8 rounded-[2rem] border border-blue-100 dark:border-slate-700 mb-8 shadow-inner">
-                        <p class="text-xs font-black text-blue-600 dark:text-blue-400 uppercase tracking-[0.2em] text-center mb-6">Vender Nueva Licencia</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                    <div class="license-create-panel">
+                        <div class="license-create-header">
+                            <p class="text-xs font-black text-slate-900 dark:text-white uppercase tracking-widest">Activar una licencia</p>
+                            <p class="text-[10px] font-bold text-slate-500">Configura el acceso y sus permisos</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 mb-4">
                             <input type="text" id="new-user-name" placeholder="Nombre del cliente" class="px-5 py-4 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-bold outline-none focus:ring-4 focus:ring-blue-500/20">
                             <input type="password" id="new-user-pin" placeholder="PIN (4 dígitos)" maxlength="4" inputmode="numeric" class="px-5 py-4 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-lg tracking-[0.5em] font-black focus:ring-4 focus:ring-blue-500/20 placeholder:tracking-normal placeholder:font-medium placeholder:text-sm">
                             <select id="new-user-plan" class="px-5 py-4 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-bold outline-none cursor-pointer">
@@ -304,35 +563,53 @@
                                 <option value="12">Plan 12 Meses</option>
                             </select>
                         </div>
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                            <div class="flex items-center gap-2">
-                                <input type="checkbox" id="new-user-registros" class="w-4 h-4 rounded border-slate-300 text-blue-600 cursor-pointer">
-                                <label for="new-user-registros" class="text-[10px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-widest cursor-pointer">Registros</label>
+                        <div class="license-permissions">
+                            <div class="perm-group">
+                                <p class="perm-title">Módulos de acceso</p>
+                                <div class="perm-grid">
+                                    <label class="perm-option"><input type="checkbox" id="new-user-facturas" checked><span><strong>Facturas</strong><small>Crear facturas</small></span></label>
+                                    <label class="perm-option"><input type="checkbox" id="new-user-cuentas"><span><strong>Cuentas</strong><small>Cuentas de cobro</small></span></label>
+                                    <label class="perm-option"><input type="checkbox" id="new-user-clientes" checked><span><strong>Clientes</strong><small>Directorio de clientes</small></span></label>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <input type="checkbox" id="new-user-saldo" class="w-4 h-4 rounded border-slate-300 text-amber-600 cursor-pointer">
-                                <label for="new-user-saldo" class="text-[10px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-widest cursor-pointer">Saldos</label>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <input type="checkbox" id="new-user-cuentas" class="w-4 h-4 rounded border-slate-300 text-purple-600 cursor-pointer">
-                                <label for="new-user-cuentas" class="text-[10px] font-black text-slate-600 dark:text-slate-300 uppercase tracking-widest cursor-pointer">Cuentas Cobro</label>
+                            <div class="perm-group">
+                                <p class="perm-title">Opciones adicionales</p>
+                                <div class="perm-grid">
+                                    <label class="perm-option"><input type="checkbox" id="new-user-registros"><span><strong>Historial</strong><small>Historial de facturas</small></span></label>
+                                    <label class="perm-option"><input type="checkbox" id="new-user-saldo"><span><strong>Saldos</strong><small>Saldo pendiente en facturas</small></span></label>
+                                </div>
                             </div>
                         </div>
-                        <button type="button" onclick="createUser()" class="w-full bg-blue-600 text-white font-[900] py-4 rounded-xl shadow-xl shadow-blue-600/30 uppercase tracking-[0.2em] text-xs hover:bg-blue-500 hover:-translate-y-1 transition-all flex justify-center items-center gap-2">
+                        <button type="button" onclick="createUser()" class="bg-blue-600 text-white font-[900] px-6 py-3 rounded-xl uppercase tracking-widest text-[10px] hover:bg-blue-500 transition-all flex justify-center items-center gap-2">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
                             Activar Cliente
                         </button>
                     </div>
 
-                    <h3 class="text-xs font-[900] text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-4">Clientes Activos</h3>
-                    <div id="users-list" class="space-y-3">
-                    <div class="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 transition-all">
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN: USUARIOS Y CLIENTES (ADMIN) -->
+        <section id="sec-usuarios" class="section-content hidden">
+            <div class="glass-panel rounded-[2.5rem] shadow-xl p-8 md:p-12">
+                <div class="admin-panel-header">
+                    <h2 class="font-[950] text-slate-900 dark:text-white uppercase">Usuarios y clientes</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest mt-1">Renovaciones, permisos y estado de cada acceso</p>
+                </div>
+                <div id="admin-tab-users">
+                    <div class="admin-users-heading">
+                        <h3 class="text-sm font-[900] text-slate-900 dark:text-white uppercase tracking-widest">Clientes y usuarios</h3>
+                        <span id="admin-users-count" class="admin-users-count">0 usuarios</span>
+                    </div>
+                    <div id="users-list" class="space-y-0">
+                    <div class="admin-user-row bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 transition-all">
                         <div class="w-full xl:w-auto">
                             <div class="flex items-center gap-2 mb-1 flex-wrap">
                                 <p class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> luis</p>
                                 <span class="bg-blue-100 text-blue-600 px-2 py-0.5 rounded text-[8px] uppercase tracking-widest font-black">ADMINISTRADOR</span>
                             </div>
-                            <p class="text-[10px] font-black uppercase tracking-widest text-slate-500 mt-1 pl-6 flex items-center gap-1">PIN: <span id="pin-display-1775228822170" class="cursor-pointer text-blue-500 inline-flex items-center" onclick="togglePinDisplay('pin-display-1775228822170', '1017')">**** <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block ml-1 opacity-70"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg></span></p>
+                            <p class="text-[10px] font-black uppercase tracking-widest text-slate-500 mt-1 pl-6">PIN protegido</p>
                         </div>
                         <div class="flex items-center gap-2 flex-wrap w-full xl:w-auto justify-end"></div>
                     </div>
@@ -342,7 +619,7 @@
                                 <p class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> laly</p>
                                 <span class="bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-[8px] uppercase tracking-widest font-black">672 días</span>
                             </div>
-                            <p class="text-[10px] font-black uppercase tracking-widest text-slate-500 mt-1 pl-6 flex items-center gap-1">PIN: <span id="pin-display-1775308460037" class="cursor-pointer text-blue-500 inline-flex items-center" onclick="togglePinDisplay('pin-display-1775308460037', '0000')">**** <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block ml-1 opacity-70"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg></span></p>
+                            <p class="text-[10px] font-black uppercase tracking-widest text-slate-500 mt-1 pl-6">PIN protegido</p>
                         </div>
                         <div class="flex items-center gap-2 flex-wrap w-full xl:w-auto justify-end"><select onchange="if(this.value) { window.renovarLicencia('1775308460037', this.value); this.value=''; }" class="text-[9px] font-black uppercase tracking-widest px-2 py-2 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-200 outline-none cursor-pointer"><option value="">Renovar...</option><option value="trial">+ 1 Día</option><option value="1">+ 1 Mes</option><option value="6">+ 6 Meses</option><option value="12">+ 12 Meses</option></select><button type="button" onclick="toggleUserStatus('1775308460037')" class="text-[8px] font-black uppercase tracking-widest px-2 py-2 rounded-lg border bg-slate-100 text-slate-500">Suspender</button><button type="button" onclick="toggleUserPerm('1775308460037','canViewRegistros')" class="text-[8px] font-black uppercase tracking-widest px-2 py-2 rounded-lg border bg-blue-100 text-blue-600">Reg: ON</button><button type="button" onclick="toggleUserPerm('1775308460037','canViewAgenda')" class="text-[8px] font-black uppercase tracking-widest px-2 py-2 rounded-lg border bg-slate-100 text-slate-400">Age: OFF</button><button type="button" onclick="toggleUserPerm('1775308460037','canViewSaldo')" class="text-[8px] font-black uppercase tracking-widest px-2 py-2 rounded-lg border bg-amber-100 text-amber-600">Sal: ON</button><button type="button" onclick="toggleUserPerm('1775308460037','canViewCuentas')" class="text-[8px] font-black uppercase tracking-widest px-2 py-2 rounded-lg border bg-purple-100 text-purple-600">Cta: ON</button><button type="button" onclick="deleteUser('1775308460037')" class="text-red-500 hover:scale-110 p-2 rounded transition-transform"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></button></div>
                     </div></div>
@@ -353,8 +630,7 @@
         <!-- SECCIÓN: CREAR DOCUMENTO (FACTURA) -->
         <section id="sec-crear" class="section-content hidden">
             <div id="form-container" class="glass-panel rounded-[2rem] md:rounded-[2.5rem] shadow-xl overflow-hidden transition-all duration-300">
-                <form id="invoiceForm" onsubmit="event.preventDefault();" class="p-6 md:p-12 grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
-                    <div class="col-span-1 md:col-span-2 mb-2 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8">
                         <h2 class="text-3xl md:text-4xl font-[950] text-slate-900 dark:text-white uppercase tracking-tighter">Facturación</h2>
                         <div class="flex bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl w-full md:w-auto shadow-inner">
                             <button type="button" onclick="showSection('crear')" id="tab-btn-fact-gen" class="tab-btn active-tab rounded-xl">Generador</button>
@@ -362,6 +638,7 @@
                         </div>
                     </div>
                     
+                <form id="invoiceForm" onsubmit="event.preventDefault();" class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
                     <div class="space-y-1.5">
                         <label class="block text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">Nº de Factura</label>
                         <input type="text" id="facturaNum" placeholder="Ej: 001" inputmode="numeric" required="" class="w-full px-5 py-4 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold focus:ring-4 focus:ring-blue-500/10 outline-none transition-all">
@@ -537,7 +814,7 @@
 
         <!-- SECCIÓN: CUENTAS DE COBRO -->
         <section id="sec-cobros" class="section-content hidden">
-            <div class="glass-panel rounded-[2.5rem] shadow-xl p-8 md:p-12 mb-8">
+            <div class="glass-panel rounded-[2.5rem] shadow-xl p-8 md:p-12">
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8">
                     <h2 class="text-3xl md:text-4xl font-[950] text-slate-900 dark:text-white uppercase tracking-tighter">Cuentas de Cobro</h2>
                     <div class="flex bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl w-full md:w-auto shadow-inner">
@@ -871,19 +1148,19 @@
         </section>
 
         <section id="sec-clientes" class="section-content hidden">
-            <div class="glass-panel rounded-[2.5rem] shadow-xl p-8 md:p-12">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-8">
+            <div class="glass-panel rounded-[2.5rem] shadow-xl p-8 md:p-12 clients-panel">
+                <div class="clients-header flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-8">
                     <div>
                         <h2 class="text-3xl md:text-4xl font-[950] text-slate-900 dark:text-white uppercase tracking-tighter">Clientes</h2>
                         <p class="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-[0.3em] mt-2">Gestión de clientes y documentos</p>
                     </div>
                 </div>
-                <div class="mb-6 relative">
+                <div class="mb-6 relative clients-search">
                     <input type="text" id="clientSearch" placeholder="Buscar por nombre o documento..." oninput="filterClients(this.value)" class="w-full px-6 py-4 pl-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-bold focus:ring-4 focus:ring-blue-500/10 outline-none">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-4 top-4 text-slate-400"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                 </div>
                 <p class="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-4" id="cliente-count">0 Clientes</p>
-                <div class="responsive-table">
+                <div class="responsive-table clients-table">
                     <table class="w-full text-left">
                         <thead>
                             <tr class="text-[10px] font-black uppercase tracking-widest text-slate-400 border-b-2 border-slate-100 dark:border-slate-800">
@@ -900,16 +1177,16 @@
 
         <!-- SECCIÓN: AJUSTES GLOBALES MEJORADA -->
         <section id="sec-ajustes" class="section-content hidden">
-            <div class="glass-panel rounded-[2.5rem] shadow-xl p-8 md:p-12 max-w-4xl mx-auto border-t-4 border-blue-500">
-                <div class="mb-10 text-center">
+            <div class="glass-panel rounded-[2.5rem] shadow-xl p-8 md:p-12 max-w-5xl mx-auto border-t-4 border-blue-500">
+                <div class="settings-page-heading mb-7">
                     <h2 class="text-3xl font-[950] text-slate-900 dark:text-white uppercase tracking-tighter">Ajustes</h2>
                     <p class="text-[10px] text-slate-500 font-bold mt-2 uppercase tracking-[0.3em]">Perfil y Configuración</p>
                 </div>
 
                 <!-- PERFIL Y SUSCRIPCIÓN -->
-                <div class="bg-blue-50 dark:bg-slate-800/80 p-6 md:p-8 rounded-[2rem] border border-blue-100 dark:border-slate-700 mb-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-inner">
+                <div class="settings-profile bg-blue-50 dark:bg-slate-800/80 p-6 md:p-8 rounded-[2rem] border border-blue-100 dark:border-slate-700 mb-6 flex flex-col md:flex-row items-center justify-between gap-6 shadow-inner">
                     <div class="flex items-center gap-4 w-full md:w-auto text-center md:text-left flex-col md:flex-row">
-                        <div class="w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-2xl font-[950] shadow-lg shadow-blue-600/30 flex-shrink-0">
+                        <div class="settings-profile-icon w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-2xl font-[950] shadow-lg shadow-blue-600/30 flex-shrink-0">
                             <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                         </div>
                         <div>
@@ -917,18 +1194,16 @@
                             <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mt-1" id="profile-role">Super Administrador</p>
                         </div>
                     </div>
-                    <div class="text-center md:text-right w-full md:w-auto bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+                    <div class="settings-profile-status text-center md:text-right w-full md:w-auto bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
                         <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Estado de Licencia</p>
                         <div id="profile-status-badge" class="inline-block px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-200 dark:border-blue-800">ILIMITADO (ADMIN)</div>
                     </div>
                 </div>
 
                 <!-- BLOQUE ADMIN: RESPALDO DEL SISTEMA -->
-                <div id="admin-settings-block" class="mb-10">
-                    <div class="border-b-2 border-slate-100 dark:border-slate-800 pb-3 mb-6 flex items-baseline gap-2">
-                        <h3 class="text-xs font-[900] text-slate-900 dark:text-white uppercase tracking-widest">Respaldo del Sistema</h3>
-                        <span class="text-[9px] font-bold text-slate-400 uppercase">(Solo Administrador)</span>
-                    </div>
+                <details id="admin-settings-block" class="settings-group mb-4">
+                    <summary class="settings-summary"><span><span class="settings-summary-title">Respaldo del Sistema</span><span class="settings-summary-note">Solo Administrador</span></span></summary>
+                    <div class="settings-group-content">
                     
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         <button type="button" onclick="window.exportBackup()" class="w-full bg-slate-900 dark:bg-slate-800 text-white font-[900] py-6 rounded-2xl shadow-xl hover:-translate-y-1 transition-all flex flex-col items-center justify-center gap-2 border border-slate-700">
@@ -946,16 +1221,15 @@
                             </button>
                         </div>
                     </div>
-                </div>
+                    </div>
+                </details>
 
                 <!-- FORMULARIO DE NEGOCIO Y PAGOS -->
-                <form id="configForm" onsubmit="saveConfig(event)" class="space-y-8 mb-10 hidden">
+                <form id="configForm" onsubmit="saveConfig(event)" class="space-y-4 mb-6 hidden">
                     <!-- BLOQUE: DATOS DEL NEGOCIO -->
-                    <div>
-                        <div class="border-b-2 border-slate-100 dark:border-slate-800 pb-3 mb-6 flex items-baseline gap-2">
-                            <h3 class="text-xs font-[900] text-slate-900 dark:text-white uppercase tracking-widest">Datos del Negocio</h3>
-                            <span class="text-[9px] font-bold text-slate-400 uppercase">(Aparecerán en el PDF)</span>
-                        </div>
+                    <details class="settings-group">
+                        <summary class="settings-summary"><span><span class="settings-summary-title">Datos del Negocio</span><span class="settings-summary-note">Aparecerán en el PDF</span></span></summary>
+                        <div class="settings-group-content">
                         
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
@@ -1030,14 +1304,13 @@
                                 <input type="hidden" id="conf-firma-data">
                             </div>
                         </div>
-                    </div>
+                        </div>
+                    </details>
 
                     <!-- BLOQUE DINÁMICO: MÉTODOS DE PAGO -->
-                    <div>
-                        <div class="border-b-2 border-slate-100 dark:border-slate-800 pb-3 mb-6 flex flex-col sm:flex-row sm:items-baseline gap-2">
-                            <h3 class="text-xs font-[900] text-slate-900 dark:text-white uppercase tracking-widest">Métodos de Pago</h3>
-                            <span class="text-[9px] font-bold text-slate-400 uppercase">(Opciones para que el cliente realice el pago)</span>
-                        </div>
+                    <details class="settings-group">
+                        <summary class="settings-summary"><span><span class="settings-summary-title">Métodos de Pago</span><span class="settings-summary-note">Opciones para que el cliente realice el pago</span></span></summary>
+                        <div class="settings-group-content">
                         
                         <div id="payment-methods-container" class="space-y-4"></div>
 
@@ -1045,7 +1318,8 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                             Añadir Método de Pago
                         </button>
-                    </div>
+                        </div>
+                    </details>
 
                     <div class="pt-4">
                         <button type="submit" class="w-full bg-blue-600 text-white font-[900] py-4 rounded-xl shadow-xl shadow-blue-600/30 uppercase tracking-[0.2em] text-xs hover:bg-blue-500 hover:-translate-y-1 active:scale-[0.98] transition-all">
@@ -1055,9 +1329,10 @@
                 </form>
 
                 <!-- SEGURIDAD Y ACCESO -->
-                <form id="securityForm" onsubmit="changeUserPin(event)" class="space-y-6 pt-6 border-t-[3px] border-slate-100 dark:border-slate-800">
-                    <h3 class="text-xs font-[900] text-slate-900 dark:text-white uppercase tracking-widest border-b-2 border-slate-100 dark:border-slate-800 pb-3">Seguridad y Acceso</h3>
-                    
+                <form id="securityForm" onsubmit="changeUserPin(event)" class="mb-4">
+                    <details class="settings-group">
+                        <summary class="settings-summary"><span class="settings-summary-title">Seguridad y Acceso</span></summary>
+                        <div class="settings-group-content">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
                         <div class="space-y-1.5">
                             <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest">PIN Actual</label>
@@ -1078,6 +1353,8 @@
                             Actualizar PIN
                         </button>
                     </div>
+                        </div>
+                    </details>
                 </form>
 
             </div>
@@ -1128,7 +1405,16 @@
             try {
                 const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
                 if (!raw) return null;
-                return JSON.parse(raw);
+                const storedData = JSON.parse(raw);
+                if (Array.isArray(storedData.usuarios)) {
+                    storedData.usuarios = storedData.usuarios.map(user => {
+                        if (!user || typeof user !== 'object') return null;
+                        const { pin, ...safeUser } = user;
+                        return safeUser;
+                    }).filter(Boolean);
+                    try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(storedData)); } catch (e) {}
+                }
+                return storedData;
             } catch (e) {
                 console.warn('No se pudo cargar el respaldo local', e);
                 return null;
@@ -1158,6 +1444,13 @@
                         cuentasCobro: (window.db.cuentasCobro || []).filter(c => c.userId === userId),
                         config: window.getUserConfig() // La configuración específica del usuario
                     };
+                }
+                if (Array.isArray(dataToStore.usuarios)) {
+                    dataToStore.usuarios = dataToStore.usuarios.map(user => {
+                        if (!user || typeof user !== 'object') return null;
+                        const { pin, ...safeUser } = user;
+                        return safeUser;
+                    }).filter(Boolean);
                 }
                 localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(dataToStore));
             } catch (e) {
@@ -1377,21 +1670,25 @@
             row.innerHTML = `
                 <div class="flex-1 w-full">
                     <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Banco / Plataforma</label>
-                    <input type="text" class="pay-name w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold outline-none" placeholder="Ej: Bancolombia" value="${method.name}">
+                    <input type="text" class="pay-name w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold outline-none" placeholder="Ej: Bancolombia">
                 </div>
                 <div class="flex-1 w-full">
                     <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Tipo de Cuenta</label>
-                    <input type="text" class="pay-bank w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold outline-none" placeholder="Ej: Ahorros" value="${method.bank}">
+                    <input type="text" class="pay-bank w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold outline-none" placeholder="Ej: Ahorros">
                 </div>
                 <div class="flex-1 w-full">
                     <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Número de Cuenta</label>
-                    <input type="text" class="pay-acc w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold outline-none" placeholder="000-000000-00" value="${method.account}">
+                    <input type="text" class="pay-acc w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold outline-none" placeholder="000-000000-00">
                 </div>
-                <button type="button" onclick="this.closest('.payment-method-row').remove()" class="w-full md:w-auto mt-2 md:mt-0 bg-white border border-red-100 text-red-500 hover:bg-red-50 p-3.5 rounded-xl transition-all shadow-sm dark:bg-slate-800 dark:border-red-900/50 flex items-center justify-center">
+                <button type="button" class="w-full md:w-auto mt-2 md:mt-0 bg-white border border-red-100 text-red-500 hover:bg-red-50 p-3.5 rounded-xl transition-all shadow-sm dark:bg-slate-800 dark:border-red-900/50 flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                     <span class="inline md:hidden text-xs font-black uppercase tracking-widest ml-2">Eliminar</span>
                 </button>
             `;
+            row.querySelector('.pay-name').value = String(method.name || '');
+            row.querySelector('.pay-bank').value = String(method.bank || '');
+            row.querySelector('.pay-acc').value = String(method.account || '');
+            row.querySelector('button').addEventListener('click', () => row.remove());
             container.appendChild(row);
         };
 
@@ -1528,9 +1825,9 @@
             const newPin = document.getElementById('sec-pin-new').value;
             const confirmPin = document.getElementById('sec-pin-confirm').value;
             
-            if (!currentPin || currentPin.length !== 4) { window.showToast("Ingresa tu PIN actual (4 dígitos)"); return; }
-            if (!newPin || newPin.length !== 4) { window.showToast("El nuevo PIN debe tener 4 dígitos"); return; }
-            if (!confirmPin || confirmPin.length !== 4) { window.showToast("Confirma tu nuevo PIN (4 dígitos)"); return; }
+            if (!/^\d{4}$/.test(currentPin)) { window.showToast("Ingresa tu PIN actual (4 dígitos)"); return; }
+            if (!/^\d{4}$/.test(newPin)) { window.showToast("El nuevo PIN debe tener 4 dígitos"); return; }
+            if (!/^\d{4}$/.test(confirmPin)) { window.showToast("Confirma tu nuevo PIN (4 dígitos)"); return; }
             
             if (window.currentAppUser.pin !== currentPin) { window.showToast("PIN actual incorrecto"); document.getElementById('sec-pin-current').value = ''; return; }
             if (newPin !== confirmPin) { window.showToast("Los PIN nuevos no coinciden"); return; }
@@ -1565,6 +1862,8 @@
 
             onSnapshot(getCol("usuarios"), (snap) => {
                 window.db.usuarios = snap.docs.map(d => d.data());
+                window.usuariosCargados = true;
+                window.setLoginStatus('ready');
                 
                 if(initialLoadUsuarios) {
                     initialLoadUsuarios = false;
@@ -1584,7 +1883,7 @@
                         window.updateProfileInfo();
                     }
                 }
-            }, (err) => console.error(err));
+            }, (err) => { console.error(err); window.usuariosCargados = false; window.setLoginStatus('error'); window.showToast("No se pudieron cargar los usuarios. Revisa tu conexión."); });
 
             onSnapshot(getCol("facturas"), (snap) => {
                 window.db.facturas = window.dedupeDocuments(snap.docs.map(d => d.data()));
@@ -1680,27 +1979,34 @@
                 window.updateProfileInfo();
                 
                 if (window.currentAppUser.role === 'admin') window.showSection('analisis');
-                else window.showSection('crear');
+                else window.showSection(window.primeraSeccionPermitida());
             }
         };
 
         window.setupAdmin = async function() {
-            if(!auth.currentUser)return;
+            if(!auth.currentUser || !window.usuariosCargados || window.db.usuarios.length > 0)return;
             const name=document.getElementById('setup-admin-name').value.trim(),pin=document.getElementById('setup-admin-pin').value;
             if(!name||pin.length!==4)return;
+            if (!name || !/^\d{4}$/.test(pin)) return;
             const userId=Date.now().toString(),userConfig=JSON.parse(JSON.stringify(window.db.config)),userObj={id:userId,nombre:name,pin:pin,role:'admin',status:'active',canViewRegistros:true,canViewSaldo:true,canViewCuentas:true,fechaCreacion:new Date().toISOString(),config:userConfig};
             try{await setDoc(getDocPath("usuarios",userId),userObj);window.currentAppUser=userObj;window.applyLocalDocument('usuarios',userObj);sessionStorage.setItem('currentLocalUserId',userId);document.getElementById('setup-admin-pin').value='';window.checkLoginState();}catch(e){console.error(e);}
         };
 
         window.loginUser = function() {
             const username=document.getElementById('login-username').value.trim(),pin=document.getElementById('login-pin').value;
-            if(!username||pin.length!==4)return;
-            const normalizeStr=(str)=>str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),user=window.db.usuarios.find(u=>normalizeStr(u.nombre)===normalizeStr(username));
-            if(!user||user.pin!==pin){window.showToast("Usuario o PIN incorrectos");document.getElementById('login-pin').value='';return;}
+            if(!username||!/^[0-9]{4}$/.test(pin))return;
+            if(!window.usuariosCargados){window.showToast("Cargando usuarios, intenta de nuevo en unos segundos");return;}
+            const norm=(str)=>String(str||'').normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,' ').trim().toLowerCase();
+            const user=window.db.usuarios.filter(u=>u&&norm(u.nombre)===norm(username)).find(u=>String(u.pin)===pin);
+            if(!user){window.showToast("Usuario o PIN incorrectos");document.getElementById('login-pin').value='';return;}
             if(user.status==='suspended'){window.showToast("Tu cuenta ha sido suspendida.");document.getElementById('login-pin').value='';return;}
             const rem=window.calculateDaysRemaining(user.fechaVencimiento);
             if(rem.expired&&user.role!=='admin'){window.showToast("Tu licencia ha expirado.");document.getElementById('login-pin').value='';return;}
             window.currentAppUser=user;window.applyLocalDocument('usuarios',user);sessionStorage.setItem('currentLocalUserId',user.id);document.getElementById('login-username').value='';document.getElementById('login-pin').value='';window.checkLoginState();
+        };
+
+        window.confirmLogout = function() {
+            window.showConfirm("¿Deseas cerrar tu sesión?", () => { window.closeConfirm(); window.logoutUser(); });
         };
 
         window.logoutUser = function() {
@@ -1715,6 +2021,8 @@
             const hasRegistros = window.currentAppUser.canViewRegistros === true;
             const hasSaldo = window.currentAppUser.canViewSaldo === true;
             const hasCuentas = window.currentAppUser.canViewCuentas === true;
+            const hasFacturas = window.currentAppUser.canViewFacturas !== false;
+            const hasClientes = window.currentAppUser.canViewClientes !== false;
 
             if (role === 'admin') {
                 if(document.getElementById('nav-crear')) document.getElementById('nav-crear').style.display = 'none';
@@ -1722,12 +2030,16 @@
                 if(document.getElementById('nav-registros')) document.getElementById('nav-registros').style.display = 'none';
                 if(document.getElementById('nav-clientes')) document.getElementById('nav-clientes').style.display = 'none';
                 if(document.getElementById('nav-analisis')) document.getElementById('nav-analisis').style.display = 'flex';
+                if(document.getElementById('nav-licencias')) document.getElementById('nav-licencias').style.display = 'flex';
+                if(document.getElementById('nav-usuarios')) document.getElementById('nav-usuarios').style.display = 'flex';
             } else {
-                if(document.getElementById('nav-crear')) document.getElementById('nav-crear').style.display = 'flex';
+                if(document.getElementById('nav-crear')) document.getElementById('nav-crear').style.display = hasFacturas ? 'flex' : 'none';
                 if(document.getElementById('nav-cobros')) document.getElementById('nav-cobros').style.display = hasCuentas ? 'flex' : 'none';
                 if(document.getElementById('nav-registros')) document.getElementById('nav-registros').style.display = hasRegistros ? 'flex' : 'none';
-                if(document.getElementById('nav-clientes')) document.getElementById('nav-clientes').style.display = 'flex';
+                if(document.getElementById('nav-clientes')) document.getElementById('nav-clientes').style.display = hasClientes ? 'flex' : 'none';
                 if(document.getElementById('nav-analisis')) document.getElementById('nav-analisis').style.display = 'none';
+                if(document.getElementById('nav-licencias')) document.getElementById('nav-licencias').style.display = 'none';
+                if(document.getElementById('nav-usuarios')) document.getElementById('nav-usuarios').style.display = 'none';
             }
 
             const adminSettingsBlock = document.getElementById('admin-settings-block');
@@ -1763,18 +2075,27 @@
 
             if(document.getElementById('stat-licenses')) document.getElementById('stat-licenses').innerText = totalLicencias;
             if(document.getElementById('stat-count')) document.getElementById('stat-count').innerText = totalFacturas;
+
+            let porVencer = 0, inactivas = 0;
+            clientes.forEach(u => {
+                const rem = window.calculateDaysRemaining(u.fechaVencimiento);
+                if (u.status === 'suspended' || rem.expired) inactivas++;
+                else if (!rem.legacy && rem.days <= 5) porVencer++;
+            });
+            if(document.getElementById('stat-expiring')) document.getElementById('stat-expiring').innerText = porVencer;
+            if(document.getElementById('stat-inactive')) document.getElementById('stat-inactive').innerText = inactivas;
             
             window.renderUsersList();
         };
 
         window.createUser = async function() {
-            if(window.currentAppUser.role !== 'admin') return;
+            if(!window.currentAppUser || window.currentAppUser.role !== 'admin') return;
             if(!auth.currentUser) return;
             const name = document.getElementById('new-user-name').value.trim();
             const pin = document.getElementById('new-user-pin').value;
             const planMeses = document.getElementById('new-user-plan').value;
             
-            if(!name || pin.length !== 4) return;
+            if(!name || !/^[0-9]{4}$/.test(pin)) return;
             
             const userId = Date.now().toString();
             const fechaCreacion = new Date();
@@ -1788,7 +2109,9 @@
                 id: userId, nombre: name, pin: pin, role: 'user', status: 'active', 
                 canViewRegistros: document.getElementById('new-user-registros').checked, 
                 canViewSaldo: document.getElementById('new-user-saldo').checked, 
-                canViewCuentas: document.getElementById('new-user-cuentas').checked, 
+                canViewCuentas: document.getElementById('new-user-cuentas').checked,
+                canViewFacturas: document.getElementById('new-user-facturas').checked,
+                canViewClientes: document.getElementById('new-user-clientes').checked, 
                 fechaCreacion: fechaCreacion.toISOString(), 
                 fechaVencimiento: fechaVencimiento.toISOString(),
                 planMeses: planMeses === 'trial' ? 'trial' : parseInt(planMeses), 
@@ -1801,6 +2124,7 @@
                 document.getElementById('new-user-name').value = ''; document.getElementById('new-user-pin').value = '';
                     document.getElementById('new-user-registros').checked = false;
                 document.getElementById('new-user-saldo').checked = false; document.getElementById('new-user-cuentas').checked = false;
+                document.getElementById('new-user-facturas').checked = true; document.getElementById('new-user-clientes').checked = true;
                 window.showToast("Cliente activado exitosamente");
             } catch(e) { console.error(e); window.showToast("Error al activar cliente"); }
         };
@@ -1832,21 +2156,14 @@
         };
         window.toggleUserPerm=async function(userId,perm){
             if(!window.currentAppUser||window.currentAppUser.role!=='admin'||!auth.currentUser)return;
+            if (!['canViewRegistros', 'canViewSaldo', 'canViewCuentas', 'canViewFacturas', 'canViewClientes'].includes(perm)) return;
             const user=window.db.usuarios.find(u=>u.id===userId);
             if(!user)return;
             try{const updatedUser={...user,[perm]:!user[perm]};await setDoc(getDocPath("usuarios",userId),updatedUser);window.applyLocalDocument('usuarios',updatedUser);}catch(e){window.showToast("Error");}
         };
 
-        window.toggleUserPinDisplay = function(elementId, realPin) {
-            if(window.currentAppUser.role!=='admin')return;
-            const el=document.getElementById(elementId);
-            const eyeOnSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block ml-1 opacity-70"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
-            const eyeOffSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block ml-1 opacity-70"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
-            el.innerText.includes('****')?el.innerHTML=`${window.sanitizeHTML(realPin)} ${eyeOnSvg}`:el.innerHTML=`**** ${eyeOffSvg}`;
-        };
-
         window.deleteUser = function(userId) {
-            if(window.currentAppUser.role!=='admin'||!auth.currentUser)return;
+            if(!window.currentAppUser || window.currentAppUser.role!=='admin'||!auth.currentUser)return;
             if(userId===window.currentAppUser.id)return;
             window.showConfirm("¿Eliminar usuario?",async()=>{try{await deleteDoc(getDocPath("usuarios",userId));window.closeConfirm();window.showToast("Usuario eliminado");}catch(e){window.showToast("Error al eliminar");window.closeConfirm();}});
         };
@@ -1855,10 +2172,12 @@
             const list = document.getElementById('users-list');
             if(!list) return;
             list.innerHTML = '';
+            const count = document.getElementById('admin-users-count');
+            if (count) count.textContent = `${window.db.usuarios.length} usuarios`;
             
             window.db.usuarios.forEach(u => {
                 const isAdmin = u.role === 'admin';
-                const hasReg = u.canViewRegistros === true, hasSal = u.canViewSaldo === true, hasCuentas = u.canViewCuentas === true;
+                const hasReg = u.canViewRegistros === true, hasSal = u.canViewSaldo === true, hasCuentas = u.canViewCuentas === true, hasFac = u.canViewFacturas !== false, hasCli = u.canViewClientes !== false;
                 const isSuspended = u.status === 'suspended';
                 const rem = window.calculateDaysRemaining(u.fechaVencimiento);
                 
@@ -1871,30 +2190,67 @@
                 else daysBadge = `<span class="bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-[8px] uppercase tracking-widest font-black">${rem.days} días</span>`;
                 if (isSuspended && !isAdmin) daysBadge = `<span class="bg-red-100 text-red-600 px-2 py-0.5 rounded text-[8px] uppercase tracking-widest font-black border border-red-200">SUSPENDIDO</span>`;
                 
-                let accionesHtml = '';
-                if (!isAdmin && u.id !== (window.currentAppUser ? window.currentAppUser.id : '')) {
-                    accionesHtml += `<select onchange="if(this.value) { window.renovarLicencia('${u.id}', this.value); this.value=''; }" class="text-[9px] font-black uppercase tracking-widest px-2 py-2 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-200 outline-none cursor-pointer"><option value="">Renovar...</option><option value="trial">+ 1 Día</option><option value="1">+ 1 Mes</option><option value="6">+ 6 Meses</option><option value="12">+ 12 Meses</option></select>`;
-                    accionesHtml += `<button type="button" onclick="toggleUserStatus('${u.id}')" class="text-[8px] font-black uppercase tracking-widest px-2 py-2 rounded-lg border ${isSuspended ? 'bg-red-50 text-red-600' : 'bg-slate-100 text-slate-500'}">${isSuspended ? 'Reactivar' : 'Suspender'}</button>`;
-                    accionesHtml += `<button type="button" onclick="toggleUserPerm('${u.id}','canViewRegistros')" class="text-[8px] font-black uppercase tracking-widest px-2 py-2 rounded-lg border ${hasReg ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-400'}">Reg: ${hasReg ? 'ON' : 'OFF'}</button>`;
-                    accionesHtml += `<button type="button" onclick="toggleUserPerm('${u.id}','canViewSaldo')" class="text-[8px] font-black uppercase tracking-widest px-2 py-2 rounded-lg border ${hasSal ? 'bg-amber-100 text-amber-600' : 'bg-slate-100 text-slate-400'}">Sal: ${hasSal ? 'ON' : 'OFF'}</button>`;
-                    accionesHtml += `<button type="button" onclick="toggleUserPerm('${u.id}','canViewCuentas')" class="text-[8px] font-black uppercase tracking-widest px-2 py-2 rounded-lg border ${hasCuentas ? 'bg-purple-100 text-purple-600' : 'bg-slate-100 text-slate-400'}">Cta: ${hasCuentas ? 'ON' : 'OFF'}</button>`;
-                }
-                if (u.id !== (window.currentAppUser ? window.currentAppUser.id : '')) {
-                    accionesHtml += `<button type="button" onclick="deleteUser('${u.id}')" class="text-red-500 hover:scale-110 p-2 rounded transition-transform"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></button>`;
-                }
+                const canManageUser = !isAdmin && u.id !== (window.currentAppUser ? window.currentAppUser.id : '');
+                const canDeleteUser = u.id !== (window.currentAppUser ? window.currentAppUser.id : '');
 
                 const html = `
-                    <div class="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 transition-all">
+                    <div class="admin-user-row bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 transition-all">
                         <div class="w-full xl:w-auto">
                             <div class="flex items-center gap-2 mb-1 flex-wrap">
                                 <p class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> ${window.sanitizeHTML(u.nombre)}</p>
                                 ${daysBadge}
                             </div>
-                            <p class="text-[10px] font-black uppercase tracking-widest text-slate-500 mt-1 pl-6 flex items-center gap-1">PIN: <span id="pin-display-${u.id}" class="cursor-pointer text-blue-500 inline-flex items-center" onclick="togglePinDisplay('pin-display-${u.id}', '${u.pin}')">**** <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block ml-1 opacity-70"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg></span></p>
+                            <p class="text-[10px] font-black uppercase tracking-widest text-slate-500 mt-1 pl-6">PIN protegido</p>
                         </div>
-                        <div class="flex items-center gap-2 flex-wrap w-full xl:w-auto justify-end">${accionesHtml}</div>
+                        <div class="user-row-controls"></div>
                     </div>`;
                 list.insertAdjacentHTML('beforeend', html);
+                const controls = list.lastElementChild.querySelector('.user-row-controls');
+                if (canManageUser || canDeleteUser) {
+                    const menu = document.createElement('details');
+                    menu.className = 'user-actions-menu';
+                    menu.innerHTML = '<summary>Acciones</summary><div class="user-actions"></div>';
+                    menu.addEventListener('toggle', () => {
+                        const row = menu.closest('.admin-user-row');
+                        if (row) row.classList.toggle('user-actions-open', menu.open);
+                    });
+                    controls.appendChild(menu);
+                }
+                const actions = list.lastElementChild.querySelector('.user-actions');
+                const addButton = (label, className, handler) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = className;
+                    button.textContent = label;
+                    button.addEventListener('click', handler);
+                    actions.appendChild(button);
+                };
+                if (canManageUser) {
+                    const renewal = document.createElement('select');
+                    renewal.className = 'text-[9px] font-black uppercase tracking-widest px-2 py-2 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 outline-none cursor-pointer';
+                    renewal.innerHTML = '<option value="">Renovar...</option><option value="trial">+ 1 Día</option><option value="1">+ 1 Mes</option><option value="6">+ 6 Meses</option><option value="12">+ 12 Meses</option>';
+                    renewal.addEventListener('change', () => {
+                        if (!renewal.value) return;
+                        window.renovarLicencia(u.id, renewal.value);
+                        renewal.value = '';
+                    });
+                    actions.appendChild(renewal);
+                    addButton(isSuspended ? 'Reactivar' : 'Suspender', `text-[8px] font-black uppercase tracking-widest px-2 py-2 rounded-lg border ${isSuspended ? 'bg-red-50 text-red-600' : 'bg-slate-100 text-slate-500'}`, () => window.toggleUserStatus(u.id));
+                    addButton(`Fac: ${hasFac ? 'ON' : 'OFF'}`, `text-[8px] font-black uppercase tracking-widest px-2 py-2 rounded-lg border ${hasFac ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-400'}`, () => window.toggleUserPerm(u.id, 'canViewFacturas'));
+                    addButton(`Cli: ${hasCli ? 'ON' : 'OFF'}`, `text-[8px] font-black uppercase tracking-widest px-2 py-2 rounded-lg border ${hasCli ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-400'}`, () => window.toggleUserPerm(u.id, 'canViewClientes'));
+                    addButton(`Reg: ${hasReg ? 'ON' : 'OFF'}`, `text-[8px] font-black uppercase tracking-widest px-2 py-2 rounded-lg border ${hasReg ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-400'}`, () => window.toggleUserPerm(u.id, 'canViewRegistros'));
+                    addButton(`Sal: ${hasSal ? 'ON' : 'OFF'}`, `text-[8px] font-black uppercase tracking-widest px-2 py-2 rounded-lg border ${hasSal ? 'bg-amber-100 text-amber-600' : 'bg-slate-100 text-slate-400'}`, () => window.toggleUserPerm(u.id, 'canViewSaldo'));
+                    addButton(`Cta: ${hasCuentas ? 'ON' : 'OFF'}`, `text-[8px] font-black uppercase tracking-widest px-2 py-2 rounded-lg border ${hasCuentas ? 'bg-purple-100 text-purple-600' : 'bg-slate-100 text-slate-400'}`, () => window.toggleUserPerm(u.id, 'canViewCuentas'));
+                }
+                if (canDeleteUser) {
+                    const deleteButton = document.createElement('button');
+                    deleteButton.type = 'button';
+                    deleteButton.className = 'text-red-500 hover:scale-110 p-2 rounded transition-transform';
+                    deleteButton.title = 'Eliminar usuario';
+                    deleteButton.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>';
+                    deleteButton.addEventListener('click', () => window.deleteUser(u.id));
+                    actions.appendChild(deleteButton);
+                }
             });
         };
 
@@ -1906,8 +2262,20 @@
 
         window.updatePaymentSelect = function() {
             const config=window.getUserConfig(),selectCobro=document.getElementById('cobro-metodo'),selectFactura=document.getElementById('metodoPago');
-            if(selectFactura){const currentVal=selectFactura.value;selectFactura.innerHTML='';(config.paymentMethods||[]).forEach((method)=>{selectFactura.innerHTML+=`<option value="${method.name}">${method.name}</option>`});if(currentVal&&Array.from(selectFactura.options).some(o=>o.value===currentVal))selectFactura.value=currentVal;}
-            if(selectCobro){const currentVal=selectCobro.value;selectCobro.innerHTML='';(config.paymentMethods||[]).forEach((method)=>{selectCobro.innerHTML+=`<option value="${method.name}">${method.name}</option>`});if(currentVal&&Array.from(selectCobro.options).some(o=>o.value===currentVal))selectCobro.value=currentVal;}
+            const rebuildSelect = select => {
+                if (!select) return;
+                const currentVal = select.value;
+                select.replaceChildren();
+                (config.paymentMethods || []).forEach(method => {
+                    const option = document.createElement('option');
+                    option.value = String(method.name || '');
+                    option.textContent = String(method.name || '');
+                    select.appendChild(option);
+                });
+                if (currentVal && Array.from(select.options).some(option => option.value === currentVal)) select.value = currentVal;
+            };
+            rebuildSelect(selectFactura);
+            rebuildSelect(selectCobro);
         };
 
         // --- SISTEMA DE FACTURAS ---
@@ -2210,6 +2578,174 @@
             window.showConfirm(`¿Eliminar documento?`,async()=>{try{await deleteDoc(getDocPath(collectionName,docId));window.removeLocalDocument(collectionName, docId);window.closeConfirm();window.showToast("Documento eliminado");if(typeof window.renderListas==='function') window.renderListas();if(typeof window.renderListaCobros==='function') window.renderListaCobros();if(typeof window.renderAnalisis==='function' && window.currentAppUser && window.currentAppUser.role === 'admin') window.renderAnalisis();}catch(e){window.showToast("Error");window.closeConfirm();}});
         };
 
+        window.agruparDocumentosPorMes = function(documentos, obtenerFecha) {
+            const grupos = new Map();
+            documentos.forEach(documento => {
+                const fecha = String(obtenerFecha(documento) || '');
+                const match = fecha.match(/^(\d{4})-(\d{2})/);
+                const parsed = match ? null : new Date(fecha);
+                const clave = match ? `${match[1]}-${match[2]}` : (parsed && !Number.isNaN(parsed.getTime()) ? `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}` : 'sin-fecha');
+                if (!grupos.has(clave)) grupos.set(clave, []);
+                grupos.get(clave).push(documento);
+            });
+            return [...grupos.entries()]
+                .sort(([a], [b]) => b.localeCompare(a))
+                .map(([clave, documentosMes]) => ({
+                    clave,
+                    titulo: clave === 'sin-fecha' ? 'Sin fecha' : new Date(`${clave}-01T00:00:00`).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' }),
+                    documentos: documentosMes
+                }));
+        };
+
+        window.crearControlesHistorialMes = function(contenedor, tipo, grupos) {
+            if (!window.historialMesSeleccionado) window.historialMesSeleccionado = {};
+            const claveGuardada = window.historialMesSeleccionado[tipo];
+            const grupoInicial = grupos.find(grupo => grupo.clave === claveGuardada) || grupos[0];
+            const barra = document.createElement('div');
+            barra.className = 'flex flex-col sm:flex-row sm:items-end gap-3 mb-5';
+            const campoMes = document.createElement('div');
+            campoMes.className = 'flex-1';
+            const etiqueta = document.createElement('label');
+            etiqueta.className = 'block text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2';
+            etiqueta.textContent = 'Seleccionar mes';
+            const selector = document.createElement('select');
+            selector.className = 'w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-sm font-bold outline-none';
+            selector.setAttribute('aria-label', `Seleccionar mes de ${tipo === 'facturas' ? 'facturas' : 'cuentas'}`);
+            grupos.forEach(grupo => {
+                const opcion = document.createElement('option');
+                opcion.value = grupo.clave;
+                opcion.textContent = `${grupo.titulo} (${grupo.documentos.length})`;
+                selector.appendChild(opcion);
+            });
+            selector.value = grupoInicial.clave;
+            campoMes.append(etiqueta, selector);
+
+            const botonDescarga = document.createElement('button');
+            botonDescarga.type = 'button';
+            botonDescarga.className = 'btn-descargar-mes bg-blue-600 text-white px-4 py-3 text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 sm:min-h-[46px]';
+            botonDescarga.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span>Descargar mes</span>';
+            botonDescarga.onclick = () => {
+                const grupo = grupos.find(item => item.clave === selector.value);
+                if (grupo) window.descargarDocumentosMes(tipo, grupo.clave, grupo.documentos, botonDescarga);
+            };
+            barra.append(campoMes, botonDescarga);
+            contenedor.appendChild(barra);
+
+            const listaMeses = document.createElement('div');
+            listaMeses.className = 'space-y-6';
+            contenedor.appendChild(listaMeses);
+            const elementosMes = new Map();
+            const mostrarSeleccionado = () => {
+                window.historialMesSeleccionado[tipo] = selector.value;
+                elementosMes.forEach((elemento, clave) => { elemento.hidden = clave !== selector.value; });
+            };
+            selector.addEventListener('change', mostrarSeleccionado);
+
+            return {
+                listaMeses,
+                agregarMes(clave, elemento) {
+                    elementosMes.set(clave, elemento);
+                    listaMeses.appendChild(elemento);
+                    mostrarSeleccionado();
+                }
+            };
+        };
+
+        window.prepararCobroParaPDF = function(cobro) {
+            window.editingCobroId = cobro.id;
+            document.getElementById('cobro-num').value = cobro.num || '';
+            document.getElementById('cobro-fecha').value = cobro.fecha || '';
+            document.getElementById('cobro-cliente').value = cobro.cliente || '';
+            document.getElementById('cobro-cc').value = cobro.cc || '';
+            document.getElementById('cobro-tel').value = cobro.tel || '';
+            document.getElementById('cobro-ciudad').value = cobro.ciudad || '';
+            document.getElementById('cobro-concepto').value = cobro.concepto || '';
+            document.getElementById('cobro-fecha-prestacion').value = cobro.fechaPrestacion || '';
+            document.getElementById('cobro-horario').value = cobro.horario || '';
+            document.getElementById('cobro-observacion').value = cobro.observacion || '';
+            document.getElementById('cobro-condiciones').value = cobro.condiciones || '';
+
+            if (cobro.isRetenciones) {
+                document.getElementById('cobro-toggle-retenciones').checked = true;
+                document.getElementById('cobro-r-retefuente-pct').value = cobro.rPctFuente || 6;
+                document.getElementById('cobro-r-reteica-pct').value = cobro.rPctIca || 6;
+                document.getElementById('cobro-r-bruto').value = window.formatCOP(cobro.rBruto || cobro.rBase || 0);
+                document.getElementById('cobro-r-retefuente').value = window.formatCOP(cobro.rRetefuente || 0);
+                document.getElementById('cobro-r-reteica').value = window.formatCOP(cobro.rReteica || 0);
+                document.getElementById('cobro-r-total').value = window.formatCOP(cobro.rTotal || 0);
+            } else {
+                document.getElementById('cobro-toggle-retenciones').checked = false;
+                const subtotal = (cobro.valor || 0) + (cobro.descuento || 0);
+                document.getElementById('cobro-valor').value = window.formatCOP(subtotal);
+                document.getElementById('cobro-desc').value = window.formatCOP(cobro.descuento || 0);
+            }
+            window.toggleRetencionesCobro();
+            window.generarPreviewCobro();
+        };
+
+        window.descargarDocumentosMes = async function(tipo, mes, documentos, boton) {
+            if (typeof JSZip === 'undefined') { window.showToast('No se pudo cargar el generador ZIP'); return; }
+            const originalHTML = boton.innerHTML;
+            const zip = new JSZip();
+            const carpeta = zip.folder(`${tipo === 'facturas' ? 'Facturas' : 'Cuentas'}_${mes}`);
+            const nombreBoton = tipo === 'facturas' ? 'Factura' : 'Cuenta_Cobro';
+            const preview = document.getElementById(tipo === 'facturas' ? 'preview-container' : 'tab-content-cobro-gen');
+            const previewEstabaOculto = preview ? preview.classList.contains('hidden') : true;
+            const formContainer = tipo === 'facturas' ? document.getElementById('form-container') : null;
+            const formularioEstabaOculto = formContainer ? formContainer.classList.contains('hidden') : true;
+            const editingInvoiceIdAnterior = window.editingInvoiceId;
+            const editingCobroIdAnterior = window.editingCobroId;
+            const scrollAnterior = window.scrollY;
+            const camposCobro = tipo === 'cuentas' ? [...document.querySelectorAll('#cobroForm input, #cobroForm select, #cobroForm textarea')].map(campo => ({ campo, value: campo.value, checked: campo.checked })) : [];
+            boton.disabled = true;
+
+            try {
+                for (let index = 0; index < documentos.length; index++) {
+                    const documento = documentos[index];
+                    boton.textContent = `Preparando ${index + 1}/${documentos.length}...`;
+                    let pdfBlob;
+                    if (tipo === 'facturas') {
+                        window.renderPDFContent(documento);
+                        pdfBlob = await window.generarBlobFactura(documento.num, document.getElementById('invoice-render'));
+                    } else {
+                        window.prepararCobroParaPDF(documento);
+                        pdfBlob = await window.generarBlobFactura(documento.num, document.getElementById('cobro-render'));
+                    }
+                    const numero = String(documento.num || 'documento').replace(/[\\/:*?"<>|]/g, '-');
+                    carpeta.file(`${nombreBoton}_${numero}_${String(index + 1).padStart(3, '0')}.pdf`, pdfBlob);
+                }
+
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+                const objectUrl = URL.createObjectURL(zipBlob);
+                const link = document.createElement('a');
+                link.href = objectUrl;
+                link.download = `${tipo === 'facturas' ? 'Facturas' : 'Cuentas'}_${mes}.zip`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+                window.showToast(`Descarga mensual lista: ${documentos.length} documentos`);
+            } catch (error) {
+                console.error(error);
+                window.showToast('Error al preparar la descarga mensual');
+            } finally {
+                if (tipo === 'facturas') {
+                    if (preview) preview.classList.toggle('hidden', previewEstabaOculto);
+                    if (formContainer) formContainer.classList.toggle('hidden', formularioEstabaOculto);
+                    window.editingInvoiceId = editingInvoiceIdAnterior;
+                } else {
+                    camposCobro.forEach(({ campo, value, checked }) => { campo.value = value; campo.checked = checked; });
+                    window.toggleRetencionesCobro();
+                    if (document.getElementById('cobroForm').checkValidity()) window.generarPreviewCobro();
+                    if (preview) preview.classList.toggle('hidden', previewEstabaOculto);
+                    window.editingCobroId = editingCobroIdAnterior;
+                }
+                window.scrollTo({ top: scrollAnterior, behavior: 'auto' });
+                boton.innerHTML = originalHTML;
+                boton.disabled = false;
+            }
+        };
+
         window.renderListas = function() {
             const tBody = document.getElementById('lista-clientes-tabla');
             if(tBody) {
@@ -2221,17 +2757,17 @@
                 clientArr.sort((a,b) => a.nombre.localeCompare(b.nombre)).forEach(c => {
                     let btnUsarHtml = '';
                     if (window.currentAppUser.role !== 'admin') {
-                        btnUsarHtml = `<button class="btn-usar bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 hover:bg-blue-100 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg> Usar</button>`;
+                        btnUsarHtml = `<button type="button" class="btn-usar bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 hover:bg-blue-100 px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all shadow-sm" title="Usar cliente" aria-label="Usar cliente"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg><span class="client-action-label">Usar</span></button>`;
                     }
                     const tr = document.createElement('tr');
                     tr.className = "border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors";
                     tr.innerHTML = `
-                        <td class="py-4 px-2" data-label="Nombre"><p class="text-sm font-bold text-slate-900 dark:text-white uppercase">${c.nombre}</p></td>
-                        <td class="py-4 px-2 text-xs text-slate-500 font-bold tracking-widest" data-label="Documento">${c.cc}</td>
+                        <td class="py-4 px-2" data-label="Nombre"><p class="text-sm font-bold text-slate-900 dark:text-white uppercase">${window.sanitizeHTML(c.nombre)}</p></td>
+                        <td class="py-4 px-2 text-xs text-slate-500 font-bold tracking-widest" data-label="Documento">${window.sanitizeHTML(c.cc)}</td>
                         <td class="py-4 px-2 md:text-right" data-label="Acciones">
                             <div class="flex items-center justify-end gap-2">
                                 ${btnUsarHtml}
-                                <button class="btn-eliminar bg-slate-50 text-slate-400 dark:bg-slate-800 dark:text-slate-500 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/30 dark:hover:text-red-400 px-3 py-2 rounded-xl transition-colors shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></button>
+                                <button type="button" class="btn-eliminar bg-slate-50 text-slate-400 dark:bg-slate-800 dark:text-slate-500 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-900/30 dark:hover:text-red-400 px-3 py-2 rounded-xl transition-colors shadow-sm" title="Eliminar cliente" aria-label="Eliminar cliente"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></button>
                             </div>
                         </td>`;
                     const docId = c.userId ? `${c.userId}_${c.cc}` : String(c.cc);
@@ -2243,18 +2779,34 @@
 
             const hDiv = document.getElementById('lista-facturas');
             if(hDiv) {
-                hDiv.innerHTML = window.db.facturas.length === 0 ? `<div class="text-center py-20 opacity-30 font-black text-2xl uppercase tracking-[0.3em] text-slate-500">Sin Registros</div>` : '';
+                hDiv.innerHTML = '';
                 const sortedFacturas = window.dedupeDocuments([...window.db.facturas]
                     .filter(f => window.currentAppUser.role === 'admin' ? true : f.userId === window.currentAppUser.id))
-                    .sort((a, b) => new Date(b.fechaCreacion || b.fechaServicio) - new Date(a.fechaCreacion || a.fechaServicio));
+                    .sort((a, b) => new Date(b.fechaServicio || b.fechaCreacion) - new Date(a.fechaServicio || a.fechaCreacion));
 
-                sortedFacturas.forEach((f, index) => {
+                const gruposFacturas = window.agruparDocumentosPorMes(sortedFacturas, f => f.fechaServicio || f.fechaCreacion);
+                if (!gruposFacturas.length) hDiv.innerHTML = `<div class="text-center py-20 opacity-30 font-black text-2xl uppercase tracking-[0.3em] text-slate-500">Sin Registros</div>`;
+                else {
+                    const controlesMes = window.crearControlesHistorialMes(hDiv, 'facturas', gruposFacturas);
+                    gruposFacturas.forEach(grupo => {
+                    const contenedorMes = document.createElement('div');
+                    contenedorMes.className = 'space-y-4';
+                    const encabezado = document.createElement('div');
+                    encabezado.className = 'border-b border-slate-200 dark:border-slate-700 pb-3';
+                    encabezado.innerHTML = `<h3 class="text-lg font-black text-slate-900 dark:text-white uppercase">${window.sanitizeHTML(grupo.titulo)}</h3><p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">${grupo.documentos.length} factura${grupo.documentos.length === 1 ? '' : 's'}</p>`;
+                    contenedorMes.appendChild(encabezado);
+                    const listaMes = document.createElement('div');
+                    listaMes.className = 'space-y-4';
+                    contenedorMes.appendChild(listaMes);
+                    controlesMes.agregarMes(grupo.clave, contenedorMes);
+
+                    grupo.documentos.forEach((f, index) => {
                     const docIdentifier = f.id || f.num; 
                     const card = document.createElement('div');
-                    card.className = "bg-slate-50 dark:bg-slate-800/50 p-5 rounded-3xl border border-slate-200 dark:border-slate-700 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:-translate-y-1 hover:shadow-lg transition-all";
+                    card.className = "history-document-card bg-slate-50 dark:bg-slate-800/50 p-5 rounded-3xl border border-slate-200 dark:border-slate-700 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:-translate-y-1 hover:shadow-lg transition-all";
                     card.innerHTML = `
                         <div class="flex items-center gap-4 w-full md:w-auto">
-                            <div class="bg-blue-600 text-white w-12 h-12 rounded-2xl shadow-xl shadow-blue-600/30 flex-none flex items-center justify-center font-[900] text-sm italic tracking-tighter">${f.num}</div>
+                            <div class="bg-blue-600 text-white w-12 h-12 rounded-2xl shadow-xl shadow-blue-600/30 flex-none flex items-center justify-center font-[900] text-sm italic tracking-tighter">${window.sanitizeHTML(f.num)}</div>
                             <div class="space-y-0.5 min-w-0">
                                 <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1">${window.sanitizeHTML(f.fechaServicio)}</p>
                                 <p class="font-[900] text-slate-900 dark:text-white text-lg uppercase tracking-tight truncate">${window.sanitizeHTML(f.cliente)}</p>
@@ -2280,8 +2832,10 @@
                             card.querySelector('.btn-editar-doc').onclick = () => window.editarFactura(docIdentifier);
                             card.querySelector('.btn-descargar-doc').onclick = () => window.descargarFacturaDirect(docIdentifier);
                             card.querySelector('.btn-eliminar-doc').onclick = () => window.eliminarDoc(docIdentifier, 'facturas');
-                    hDiv.appendChild(card);
+                    listaMes.appendChild(card);
+                    });
                 });
+                }
             }
         };
 
@@ -2635,40 +3189,7 @@
         window.descargarCobroDesdeHistorial = async function(id) {
              const cobro = window.db.cuentasCobro.find(c => c.id === id);
              if(!cobro) return;
-               window.editingCobroId = cobro.id;
-             
-             document.getElementById('cobro-num').value = cobro.num || '';
-             document.getElementById('cobro-fecha').value = cobro.fecha || '';
-             document.getElementById('cobro-cliente').value = cobro.cliente || '';
-             document.getElementById('cobro-cc').value = cobro.cc || '';
-             document.getElementById('cobro-tel').value = cobro.tel || '';
-             document.getElementById('cobro-ciudad').value = cobro.ciudad || '';
-             document.getElementById('cobro-concepto').value = cobro.concepto || '';
-             document.getElementById('cobro-fecha-prestacion').value = cobro.fechaPrestacion || '';
-             document.getElementById('cobro-horario').value = cobro.horario || '';
-             document.getElementById('cobro-observacion').value = cobro.observacion || '';
-             document.getElementById('cobro-condiciones').value = cobro.condiciones || '';
-
-             if(cobro.isRetenciones) {
-                 document.getElementById('cobro-toggle-retenciones').checked = true;
-                 
-                 document.getElementById('cobro-r-retefuente-pct').value = cobro.rPctFuente || 6;
-                 document.getElementById('cobro-r-reteica-pct').value = cobro.rPctIca || 6;
-                 
-                 document.getElementById('cobro-r-bruto').value = window.formatCOP(cobro.rBruto || cobro.rBase || 0);
-                 document.getElementById('cobro-r-retefuente').value = window.formatCOP(cobro.rRetefuente || 0);
-                 document.getElementById('cobro-r-reteica').value = window.formatCOP(cobro.rReteica || 0);
-                 document.getElementById('cobro-r-total').value = window.formatCOP(cobro.rTotal || 0);
-                 window.toggleRetencionesCobro();
-             } else {
-                 document.getElementById('cobro-toggle-retenciones').checked = false;
-                 const sub = (cobro.valor || 0) + (cobro.descuento || 0);
-                 document.getElementById('cobro-valor').value = window.formatCOP(sub);
-                 document.getElementById('cobro-desc').value = window.formatCOP(cobro.descuento || 0);
-                 window.toggleRetencionesCobro();
-             }
-
-             window.generarPreviewCobro();
+                         window.prepararCobroParaPDF(cobro);
              
              const renderEl = document.getElementById('cobro-render');
              const pdfAsBlob = await window.generarBlobFactura(cobro.num, renderEl);
@@ -2689,29 +3210,44 @@
             
             const misCobros = window.dedupeDocuments([...window.db.cuentasCobro]
                 .filter(c => window.currentAppUser.role === 'admin' ? true : c.userId === window.currentAppUser.id))
-                .sort((a, b) => new Date(b.fechaCreacion) - new Date(a.fechaCreacion));
+                .sort((a, b) => new Date(b.fecha || b.fechaCreacion) - new Date(a.fecha || a.fechaCreacion));
 
-            hDiv.innerHTML = misCobros.length === 0 ? `<div class="text-center py-20 opacity-30 font-black text-2xl uppercase tracking-[0.3em] text-slate-500">Sin Cuentas</div>` : '';
+            hDiv.innerHTML = '';
+            const gruposCobros = window.agruparDocumentosPorMes(misCobros, c => c.fecha || c.fechaCreacion);
+            if (!gruposCobros.length) hDiv.innerHTML = `<div class="text-center py-20 opacity-30 font-black text-2xl uppercase tracking-[0.3em] text-slate-500">Sin Cuentas</div>`;
+            else {
+                const controlesMes = window.crearControlesHistorialMes(hDiv, 'cuentas', gruposCobros);
+                gruposCobros.forEach(grupo => {
+                const contenedorMes = document.createElement('div');
+                contenedorMes.className = 'space-y-4';
+                const encabezado = document.createElement('div');
+                encabezado.className = 'border-b border-slate-200 dark:border-slate-700 pb-3';
+                encabezado.innerHTML = `<h3 class="text-lg font-black text-slate-900 dark:text-white uppercase">${window.sanitizeHTML(grupo.titulo)}</h3><p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">${grupo.documentos.length} cuenta${grupo.documentos.length === 1 ? '' : 's'}</p>`;
+                const listaMes = document.createElement('div');
+                listaMes.className = 'space-y-4';
+                contenedorMes.appendChild(encabezado);
+                contenedorMes.appendChild(listaMes);
+                controlesMes.agregarMes(grupo.clave, contenedorMes);
 
-            misCobros.forEach((c) => {
+            grupo.documentos.forEach((c) => {
                 const card = document.createElement('div');
-                card.className = "bg-indigo-50 dark:bg-indigo-900/10 p-5 rounded-3xl border border-indigo-100 dark:border-indigo-800/50 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:-translate-y-1 hover:shadow-lg transition-all";
+                card.className = "history-document-card bg-slate-50 dark:bg-slate-800/50 p-5 rounded-3xl border border-slate-200 dark:border-slate-700 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:-translate-y-1 hover:shadow-lg transition-all";
                 card.innerHTML = `
                         <div class="flex items-center gap-4 w-full md:w-auto">
-                        <div class="bg-indigo-600 text-white w-10 h-10 sm:w-12 sm:h-12 rounded-2xl shadow-xl shadow-indigo-600/30 flex-none flex items-center justify-center font-[900] text-sm italic tracking-tighter">${c.num}</div>
+                        <div class="bg-blue-600 text-white w-12 h-12 rounded-2xl shadow-xl shadow-blue-600/30 flex-none flex items-center justify-center font-[900] text-sm italic tracking-tighter">${window.sanitizeHTML(c.num)}</div>
                         <div class="space-y-0.5 min-w-0">
-                            <p class="text-[9px] font-black text-indigo-400 uppercase tracking-widest flex items-center gap-1">${window.sanitizeHTML(c.fecha)}</p>
+                            <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1">${window.sanitizeHTML(c.fecha)}</p>
                             <p class="font-[900] text-slate-900 dark:text-white text-lg uppercase tracking-tight truncate">${window.sanitizeHTML(c.cliente)}</p>
                             <p class="text-[10px] text-slate-500 truncate">${window.sanitizeHTML(c.concepto)}</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 border-indigo-100 dark:border-indigo-800/50 pt-4 md:pt-0">
+                    <div class="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 border-slate-200 dark:border-slate-700 pt-4 md:pt-0">
                         <div class="text-right">
-                            <p class="text-2xl font-[950] text-indigo-600 dark:text-indigo-400 tracking-tighter">${window.formatCOP(c.valor)}</p>
+                            <p class="text-2xl font-[950] text-slate-900 dark:text-white tracking-tighter">${window.formatCOP(c.valor)}</p>
                         </div>
                         <div class="flex gap-2">
-                            <button class="btn-editar-cobro bg-white text-indigo-600 hover:scale-105 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>
-                            <button class="btn-descargar-cobro bg-indigo-100 text-indigo-600 hover:scale-105 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></button>
+                            <button class="btn-editar-cobro bg-white text-slate-600 hover:scale-105 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg></button>
+                            <button class="btn-descargar-cobro bg-blue-50 text-blue-600 hover:scale-105 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></button>
                             <button class="btn-eliminar-cobro bg-red-50 text-red-500 hover:scale-105 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center transition-all"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg></button>
                         </div>
                     </div>`;
@@ -2719,8 +3255,10 @@
                 card.querySelector('.btn-editar-cobro').onclick = () => window.editarCobro(c.id);
                 card.querySelector('.btn-descargar-cobro').onclick = () => window.descargarCobroDirect(c.id);
                 card.querySelector('.btn-eliminar-cobro').onclick = () => window.eliminarDoc(c.id, 'cuentasCobro');
-                hDiv.appendChild(card);
+                listaMes.appendChild(card);
+                });
             });
+            }
         };
 
         window.editarCobro = function(identifier) {
@@ -2821,10 +3359,21 @@
                 : '<line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line>';
         };
 
+        window.primeraSeccionPermitida = function() {
+            const u = window.currentAppUser || {};
+            if (u.canViewFacturas !== false) return 'crear';
+            if (u.canViewCuentas === true) return 'cobros';
+            if (u.canViewClientes !== false) return 'clientes';
+            return 'ajustes';
+        };
+
         window.showSection = function(section) {
+            const esUsuario = window.currentAppUser && window.currentAppUser.role === 'user';
+            if ((section === 'crear' && esUsuario && window.currentAppUser.canViewFacturas === false) || (section === 'clientes' && esUsuario && window.currentAppUser.canViewClientes === false)) { window.showToast('No tienes acceso a este módulo'); return; }
             if (section === 'registros' && window.currentAppUser && window.currentAppUser.role === 'user' && !window.currentAppUser.canViewRegistros) return;
             if (section === 'cobros' && window.currentAppUser && window.currentAppUser.role === 'user' && !window.currentAppUser.canViewCuentas) return;
             if (section === 'clientes' && window.currentAppUser && window.currentAppUser.role === 'admin') return;
+            if ((section === 'licencias' || section === 'usuarios' || section === 'analisis') && !(window.currentAppUser && window.currentAppUser.role === 'admin')) return;
 
             document.querySelectorAll('.section-content').forEach(s => s.classList.add('hidden'));
             const sec = document.getElementById(`sec-${section}`);
@@ -2859,6 +3408,7 @@
             if(section === 'historial' || section === 'registros' || section === 'clientes') window.renderListas();
             if(section === 'registros') window.switchTab('facturas');
             if(section === 'analisis') window.renderAnalisis();
+            if(section === 'usuarios') window.renderUsersList();
             if(section === 'ajustes') window.updateProfileInfo();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         };
@@ -2873,7 +3423,7 @@
         window.formatCurrencyInput = function(input) { let value = input.value.replace(/\D/g, ""); input.value = value === "" ? "" : new Intl.NumberFormat('es-CO').format(value); };
         window.getRawValue = function(val) { return parseFloat((val||"0").toString().replace(/\D/g, ""))||0; };
         window.formatCOP = function(num) { return new Intl.NumberFormat('es-CO', {style: 'currency',currency: 'COP',maximumFractionDigits: 0}).format(Number(num)||0); };
-        window.showToast = function(msg) { const t = document.getElementById('toast'); document.getElementById('toast-msg').innerText = msg; t.style.transform = "translateY(0)"; setTimeout(() => t.style.transform = "translateY(-150%)", 3000); };
+        window.showToast = function(msg) { const t = document.getElementById('toast'); document.getElementById('toast-msg').innerText = msg; t.style.transform = "translateY(0)"; t.style.opacity = "1"; clearTimeout(window.toastTimer); window.toastTimer = setTimeout(() => { t.style.transform = "translateY(-150%)"; t.style.opacity = "0"; }, 3000); };
         window.showConfirm = function(msg, callback) { document.getElementById('confirm-msg').innerText = msg; document.getElementById('confirm-modal').classList.remove('hidden'); window.deleteCallback = callback; };
         window.closeConfirm = function() { document.getElementById('confirm-modal').classList.add('hidden'); window.deleteCallback = null; };
         window.confirmAction = function() { if(window.deleteCallback)window.deleteCallback(); };
@@ -2938,11 +3488,24 @@
         window.updateAppHeader = function() { const config=window.getUserConfig();if(document.getElementById('app-header-title'))document.getElementById('app-header-title').innerText=config.empresa||"Sistema de Facturación";if(document.getElementById('hist-empresa'))document.getElementById('hist-empresa').innerText=config.empresa||"Workspace"; };
 
 
+        window.setLoginStatus = function(state) {
+            const textos = { loading: 'Conectando con el servidor…', ready: 'Sistema listo', error: 'Sin conexión con el servidor' };
+            const estado = document.getElementById('login-status');
+            const boton = document.getElementById('login-submit');
+            if (estado) { estado.dataset.state = state; estado.textContent = textos[state]; }
+            if (boton) boton.disabled = state === 'loading';
+        };
+
         window.onload = async function() {
             const loader = document.getElementById('loading-overlay');
             if(loader) loader.remove();
+            document.getElementById('login-screen').addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter') return;
+                const enAlta = !document.getElementById('login-setup-view').classList.contains('hidden');
+                if (enAlta) window.setupAdmin(); else window.loginUser();
+            });
             try{typeof __initial_auth_token !== 'undefined' && __initial_auth_token ? await signInWithCustomToken(auth, __initial_auth_token) : await signInAnonymously(auth);setupListeners();}
-            catch(e){console.error("Auth error:",e);window.showToast("Error de autenticación");}
+            catch(e){console.error("Auth error:",e);window.setLoginStatus('error');window.showToast("Error de autenticación");}
         };
     </script>
 </body></html>
